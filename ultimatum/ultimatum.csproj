@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>aspnet-ultimatum-41143bb8-e2d9-4bca-bfb9-42befa552526</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="9.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.0" />
+	    <PackageReference Include="Syncfusion.Blazor.Grid" Version="28.2.11" />
+    <PackageReference Include="Syncfusion.Blazor.Navigations" Version="28.2.11" />
+    <PackageReference Include="Syncfusion.Blazor.Themes" Version="28.2.11" />
+  </ItemGroup>
+
+    
+
+</Project>
