@@ -17,6 +17,10 @@
     <PackageReference Include="Syncfusion.Blazor.Themes" Version="28.2.11" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="imatges\" />
+  </ItemGroup>
+
     
 
 </Project>

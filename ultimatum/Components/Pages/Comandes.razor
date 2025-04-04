@@ -1,0 +1,97 @@
+﻿@page "/comandes"
+@using ultimatum.Data
+@inject ServeiDades sv
+@inject NavigationManager nav
+@using System.Security.Claims
+@inject HttpClient Http
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager n
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext _db 
+@inject ApplicationDbContext _context
+@using System.IO
+@using System.Net.Http.Headers
+
+<h3>Comandes</h3>
+
+@if (comandes == null)
+{
+    <p>Carregant comandes...</p>
+}
+else if (!comandes.Any())
+{
+    <p>No hi ha comandes disponibles.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Número</th>
+                <th>Data</th>
+                <th>Estat</th>
+                <th>Taula</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var comanda in comandes)
+            {
+                <tr>
+                    <td>@comanda.idcomanda</td>
+                    <td>@comanda.numerocomanda</td>
+                    <td>@comanda.datacomanda</td>
+                    <td>@comanda.estatcomanda</td>
+                    <td>@comanda.idtaulanumero</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Comanda> comandes = new List<Comanda>();
+    private string missatgeError = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+            var idusuari = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!string.IsNullOrEmpty(idusuari))
+            {
+                foreach (Claim claim in user.Claims)
+                {
+                    if (claim.Type.Contains("nameidentifier"))
+                    {
+                        sv.idusuariautenticat = claim.Value;
+                    }
+                }
+
+                comandes = await sv.ObtenirComandaAsync();
+
+                // Depuración: Ver si se están obteniendo datos
+                Console.WriteLine($"Número de comandes obtenidas: {comandes.Count}");
+
+                if (comandes == null || !comandes.Any())
+                {
+                    missatgeError = "No s'han trobat comandes o no tens permisos.";
+                }
+            }
+            else
+            {
+                missatgeError = "Error: Usuari no autenticat.";
+            }
+        }
+        catch (Exception ex)
+        {
+            missatgeError = $"Error carregant comandes: {ex.Message}";
+            Console.WriteLine($"Detalls de l'error: {ex.StackTrace}");
+        }
+    }
+
+}
+

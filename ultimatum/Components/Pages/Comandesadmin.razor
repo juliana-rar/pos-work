@@ -1,0 +1,296 @@
+﻿@page "/comandesadmin"
+@using ultimatum.Data
+@inject ServeiDades sv
+@inject NavigationManager nav
+@inject HttpClient Http
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager n
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext _db
+@using System.IO
+@using System.Net.Http.Headers
+
+<h3>Crear plat</h3>
+
+<div class="input-group">
+    <input @bind="nuevoNombre" placeholder="Nom del plat" class="form-control" />
+    <input @bind="nuevoPrecio" type="number" placeholder="Preu" class="form-control" />
+    <input @bind="unitatPlat" type="number" placeholder="Unitat" class="form-control" />
+
+</div>
+
+<div class="input-group mt-3">
+    <select @bind="categoriaSeleccionada" class="form-control" placeholder="Selecciona una categoria">
+        <option value="" disabled selected>Selecciona una categoría</option>
+        <option value="Entrant">Entrant</option>
+        <option value="Beguda">Beguda</option>
+        <option value="Fregits">Fregits</option>
+        <option value="Plancha">Plancha</option>
+        <option value="Arros i pasta">Arros i pasta</option>
+        <option value="Nigiri">Nigiri</option>
+        <option value="Maki">Maki</option>
+        <option value="Uramaki">Uramaki</option>
+        <option value="Temaki">Temaki</option>
+        <option value="Futomaki">Futomaki</option>
+        <option value="Sashimi">Sashimi</option>
+        <option value="Gunkan">Gunkan</option>
+        <option value="Ozshizushi">Ozshizushi</option>
+        <option value="Inari">Inari</option>
+        <option value="Sashimi">Sashimi</option>
+    </select>
+</div>
+
+<div class="input-group mt-3">
+    <select @onchange="ActualizarAlergenos" multiple class="form-control" placeholder="Selecciona un o més alergens">
+        <option value="" disabled selected>Selecciona el/els alergens</option>
+        <option value="Gluten">Gluten</option>
+        <option value="Làctis">Làctis</option>
+        <option value="Fruits secs">Fruits secs</option>
+        <option value="Marisc">Marisc</option>
+        <option value="Ous">Ous</option>
+        <option value="Soja">Soja</option>
+        <option value="Sèsam">Sèsam</option>
+    </select>
+</div>
+
+<div class="input-group mt-3">
+    <select @onchange="ActualizarIngredientes" multiple class="form-control" placeholder="Selecciona uno o más ingredientes">
+        <option value="" disabled selected>Selecciona el/los ingredientes</option>
+        <option value="Arros">Arros</option>
+        <option value="Aguacate">Aguacate</option>
+        <option value="Pepino">Pepino</option>
+        <option value="Salmó">Salmó</option>
+        <option value="Llagostins">Llagostins</option>
+        <option value="Tonyina">Tonyina</option>
+        <option value="Formatge crema">Formatge crema</option>
+        <option value="Alga nori">Alga nori</option>
+        <option value="Cranc">Cranc</option>
+    </select>
+</div>
+
+
+
+
+<button @onclick="AgregarPlato" class="btn btn-primary mt-3">Afegir plat</button>
+
+<p>@mensaje</p>
+
+<h3>Plats</h3>
+
+@if (carta is null)
+{
+    <p>Cargant els plats...</p>
+}
+else if (!carta.Any())
+{
+    <p>No hi ha plats en la carta.</p>
+}
+else
+{
+    <div class="row">
+        @foreach (var plat in carta)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card" style="width: 18rem;">
+                    @if (!string.IsNullOrEmpty(plat.imatgeplat))
+                    {
+                        <img src="/images/@plat.imatgeplat" alt="Imagen de @plat.nomplat" class="card-img-top" />
+                    }
+                    else
+                    {
+                        <img src="https://via.placeholder.com/150" alt="Imatge per defecte" class="card-img-top" />
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@plat.nomplat</h5>
+                        <p class="card-text">@plat.preuplat €</p>
+                        <p class="card-text"><strong>Categoria:</strong> @plat.categoriaplat</p>
+                        <p class="card-text"><strong>Alèrgens:</strong> @plat.alergenplat</p>
+                        <p class="card-text"><strong>Ingredients:</strong> @plat.ingredientsplat</p>
+
+                        <p class="card-text"><strong></strong> @plat.unitatplat</p>
+
+                        <button @onclick="() => EliminarPlato(plat.idcartaplat)" class="btn btn-danger">❌ Eliminar</button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+<h3>Crear taula</h3>
+
+<div class="input-group">
+    <input @bind="nuevoNumeroMesa" type="number" placeholder="Número de la mesa" class="form-control" />
+</div>
+
+<button @onclick="CrearMesa" class="btn btn-success mt-3">Crear taula</button>
+
+<p>@mensaje</p>
+
+<h3>Taules creades</h3>
+
+@if (mesas is null)
+{
+    <p>Cargando mesas...</p>
+}
+else if (!mesas.Any())
+{
+    <p>No hay mesas creadas.</p>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var mesa in mesas)
+        {
+            <button class="list-group-item list-group-item-action">
+                Taula @mesa.idtaulanumero
+            </button>
+        }
+    </div>
+}
+@code {
+    //TAULES--------------
+    public List<Taula> mesas = new();
+    public int nuevoNumeroMesa { get; set; }
+
+
+    //PLATS---------------
+    public List<Carta> carta = new();
+    public string categoriaSeleccionada { get; set; } = "";
+    public List<string> alergenosSeleccionados { get; set; } = new();
+    public List<string> ingredientesSeleccionados { get; set; } = new();
+
+
+    public string nuevoNombre { get; set; } = "";
+    public decimal nuevoPrecio { get; set; } = 0;
+    public string mensaje { get; set; } = "";
+    public int unitatPlat { get; set; } = 1; 
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarPlatos();
+        await CargarMesas();
+    }
+    private void ActualizarAlergenos(ChangeEventArgs e)
+    {
+        var selectedValues = e.Value as string[];
+        if (selectedValues != null)
+        {
+            alergenosSeleccionados = selectedValues.ToList();
+        }
+    }
+    private void ActualizarIngredientes(ChangeEventArgs e)
+    {
+        var selectedValues = e.Value as string[];
+        if (selectedValues != null)
+        {
+            ingredientesSeleccionados = selectedValues.ToList();
+        }
+    }
+
+    //CARGANT TAULES-----------------------------------------------------------------------------------------------------------------------
+    private async Task CargarMesas()
+    {
+        try
+        {
+            mesas = await _db.Taula.ToListAsync(); // Obtener mesas de la base de datos
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al obtener mesas: {ex.Message}");
+            mensaje = "Error al obtener mesas.";
+        }
+    }
+    private async Task CrearMesa()
+    {
+        if (nuevoNumeroMesa <= 0)
+        {
+            mensaje = "Introduce un número de mesa válido.";
+            return;
+        }
+
+        try
+        {
+            var mesaExistente = await sv.ObtenirTaulaAsync(nuevoNumeroMesa);
+
+            if (mesaExistente != null)
+            {
+                mensaje = $"La mesa {nuevoNumeroMesa} ya existe.";
+                return;
+            }
+
+            await sv.InsertarTaulaAsync(nuevoNumeroMesa);
+            mensaje = $"Mesa {nuevoNumeroMesa} creada correctamente.";
+            nuevoNumeroMesa = 0;
+
+            await CargarMesas(); // Recargar las mesas después de crear una nueva
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"Error al crear la mesa: {ex.Message}";
+        }
+    }
+
+
+
+
+
+    //CARGANT PLATS------------------------------------------------------------------------------------------------------------------------
+    private async Task CargarPlatos()
+    {
+        try
+        {
+            var platos = await sv.ObtenirCartaAsync();
+            carta = platos;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al obtener platos: {ex.Message}");
+            mensaje = "Error al obtener platos.";
+        }
+    }
+
+    private async Task AgregarPlato()
+    {
+        if (string.IsNullOrWhiteSpace(nuevoNombre) || nuevoPrecio <= 0 || string.IsNullOrWhiteSpace(categoriaSeleccionada))
+        {
+            mensaje = "Introduce un nombre, un precio válido y una categoría.";
+            return;
+        }
+
+        try
+        {
+            string alergenosConcatenados = string.Join(", ", alergenosSeleccionados);
+            string ingredientesConcatenados = string.Join(", ", ingredientesSeleccionados);
+
+            await sv.AdminCrearPlatAsync(nuevoNombre, nuevoPrecio, "", categoriaSeleccionada, alergenosConcatenados, ingredientesConcatenados, unitatPlat);
+            mensaje = "Plato agregado correctamente.";
+            nuevoNombre = "";
+            nuevoPrecio = 0;
+            unitatPlat = 1;
+            categoriaSeleccionada = "";
+            alergenosSeleccionados.Clear();
+            ingredientesSeleccionados.Clear();
+
+            await CargarPlatos();
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"Error al agregar plato: {ex.Message}";
+        }
+    }
+
+    private async Task EliminarPlato(int idcartaplat)
+    {
+        try
+        {
+            await sv.AdminEsborrarPlatAsync(idcartaplat);
+            mensaje = "Plato eliminado correctamente.";
+            await CargarPlatos();
+        }
+        catch (Exception ex)
+        {
+            mensaje = $"Error al eliminar plato: {ex.Message}";
+        }
+    }
+}

@@ -1,0 +1,334 @@
+﻿@page "/buffet"
+@using Microsoft.JSInterop
+@using ultimatum.Data
+@inject ServeiDades sv
+@inject NavigationManager nav
+@inject IJSRuntime JS
+
+<style>
+    .card {
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease-in-out;
+    }
+
+        .card:hover {
+            transform: scale(1.05);
+        }
+
+        .card img {
+            height: 180px;
+            object-fit: cover;
+        }
+
+    .card-body {
+        text-align: center;
+    }
+
+    .btn-primary, .btn-success {
+        border-radius: 25px;
+    }
+
+    .cantidad-control {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 10px;
+    }
+
+        .cantidad-control button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            font-size: 18px;
+            border-radius: 50%;
+            margin: 0 5px;
+            cursor: pointer;
+        }
+
+        .cantidad-control span {
+            font-size: 18px;
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+        }
+
+    .comanda-container {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+
+    .comanda-card {
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s ease-in-out;
+    }
+
+    .comanda-card-body {
+        text-align: center;
+    }
+
+    .filter-group {
+        margin-bottom: 20px;
+    }
+
+        .filter-group select {
+            margin: 5px;
+        }
+</style>
+
+<h2>@(mesaSeleccionada ? $"Selecciona tus Platos (Mesa {sv.idtaulanumero})" : "¿Cuál es tu mesa? y número de personas?")</h2>
+
+<div class="mb-3">
+    @if (!mesaSeleccionada)
+    {
+        <h4>Introduce tu número de mesa</h4>
+        <InputNumber @bind-Value="sv.idtaulanumero" class="form-control mb-3" placeholder="Introduce tu número de mesa" />
+        <h4>Quantes persones sou a la taula?</h4>
+
+        <InputNumber @bind-Value="numPersonas" class="form-control" min="1" placeholder="Introduce el número de personas" />
+        <button class="btn btn-primary" @onclick="GuardarNumeroMesa">Confirmar Mesa</button>
+    }
+
+    @if (!string.IsNullOrEmpty(mensajeError))
+    {
+        <p class="text-danger">@mensajeError</p>
+    }
+</div>
+
+@if (mesaSeleccionada)
+{
+    <h2>Ronda: @numeroronda</h2>
+    @if (numeroronda > 3)
+    {
+        <p class="text-danger">Has alcanzado el máximo de 3 rondas. No puedes hacer más pedidos.</p>
+    }
+    else
+    {
+        <div class="filter-group">
+            <h4>Filtrar Platos</h4>
+            <select class="form-control" @bind="selectedCategoria">
+                <option value="">Selecciona una Categoría</option>
+                @foreach (var categoria in categorias)
+                {
+                    <option value="@categoria">@categoria</option>
+                }
+            </select>
+
+            <select class="form-control" @bind="selectedAlergen">
+                <option value="">Selecciona un Alergénico</option>
+                @foreach (var alergen in alergens)
+                {
+                    <option value="@alergen">@alergen</option>
+                }
+            </select>
+
+@*             <select class="form-control" @bind="selectedIngrediente">
+                <option value="">Selecciona un Ingrediente</option>
+                @foreach (var ingrediente in ingredientes)
+                {
+                    <option value="@ingrediente">@ingrediente</option>
+                }
+            </select> *@
+
+            <button class="btn btn-primary" @onclick="FilterPlatos">Aplicar Filtros</button>
+        </div>
+
+        <div class="row">
+            @foreach (var plat in cartaFiltrada)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card" style="width: 18rem;">
+                        <img src="/images/@plat.imatgeplat" alt="Imagen de @plat.nomplat" class="card-img-top" />
+                        <div class="card-body">
+                            <h5 class="card-title">@plat.nomplat</h5>
+                            <p class="card-text">@plat.preuplat €</p>
+                            <p class="card-text"><strong>Categoría:</strong> @plat.categoriaplat</p>
+                            <p class="card-text"><strong>Alèrgens:</strong> @FormatList(plat.alergenplat)</p>
+                            <p class="card-text"><strong>Ingredientes:</strong> @FormatList(plat.ingredientsplat)</p>
+
+                            <div class="cantidad-control">
+                                <button @onclick="() => DisminuirPlato(plat)">-</button>
+                                <span>@GetCantidadSeleccionada(plat)</span>
+                                <button @onclick="() => SeleccionarPlato(plat)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+
+        @if (seleccion.Count > 0)
+        {
+            <div class="comanda-container">
+                <h4>Tu comanda</h4>
+                <div class="row">
+                    @foreach (var item in seleccion)
+                    {
+                        <div class="col-md-4 mb-4">
+                            <div class="comanda-card" style="width: 18rem;">
+                                <img src="/images/@item.Key.imatgeplat" alt="@item.Key.nomplat" class="card-img-top" />
+                                <div class="comanda-card-body">
+                                    <h5 class="card-title">@item.Key.nomplat</h5>
+                                    <p class="card-text">@item.Key.preuplat € x @item.Value</p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <button class="btn btn-success" @onclick="EnviarComanda">Enviar Comanda</button>
+            </div>
+        }
+    }
+}
+
+@code {
+    private int numPersonas = 1;  // Por defecto, 1 persona
+
+    public List<Carta> carta = new();
+    public List<Carta> cartaFiltrada = new();
+    private Dictionary<Carta, int> seleccion = new();
+    private int numeroronda = 1;
+    private bool mesaSeleccionada = false;
+    private string mensajeError = "";
+
+    private string selectedCategoria = "";
+    private string selectedAlergen = "";
+    private string selectedIngrediente = "";
+
+    private List<string> categorias = new List<string>();
+    private List<string> alergens = new List<string>();
+    private List<string> ingredientes = new List<string>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        mesaSeleccionada = false;
+        numeroronda = 1;
+        await CargarPlatos();
+    }
+
+    private async Task GuardarNumeroMesa()
+    {
+        mensajeError = "";
+        if (sv.idtaulanumero > 0)
+        {
+            var mesaExiste = await sv.ValidarMesaAsync(sv.idtaulanumero);
+            if (mesaExiste)
+            {
+                mesaSeleccionada = true;
+            }
+            else
+            {
+                mensajeError = "Error: La mesa no existe en la base de datos.";
+            }
+        }
+        else
+        {
+            mensajeError = "Número de mesa inválido.";
+        }
+
+        if (numPersonas < 1)
+        {
+            mensajeError = "El número de personas debe ser al menos 1.";
+        }
+    }
+
+    private async Task CargarPlatos()
+    {
+        try
+        {
+            var platos = await sv.ObtenirCartaAsync();
+            carta = platos.Select(plat => new Carta
+                {
+                    idcartaplat = plat.idcartaplat,
+                    imatgeplat = plat.imatgeplat ?? "",
+                    nomplat = plat.nomplat ?? "Desconocido",
+                    preuplat = plat.preuplat,
+                    ingredientsplat = plat.ingredientsplat ?? "",
+                    categoriaplat = plat.categoriaplat ?? "",
+                    alergenplat = plat.alergenplat ?? ""
+                }).ToList();
+
+            // Crear listas de filtros
+            categorias = carta.Select(c => c.categoriaplat).Distinct().ToList();
+            alergens = carta.Select(a => a.alergenplat).Distinct().ToList();
+            ingredientes = carta.Select(i => i.ingredientsplat).Distinct().ToList();
+
+            cartaFiltrada = carta;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al obtener platos: {ex.Message}");
+        }
+    }
+
+    private void SeleccionarPlato(Carta plat)
+    {
+        if (seleccion.ContainsKey(plat))
+        {
+            seleccion[plat]++;
+        }
+        else
+        {
+            seleccion[plat] = 1;
+        }
+    }
+
+    private void DisminuirPlato(Carta plat)
+    {
+        if (seleccion.ContainsKey(plat) && seleccion[plat] > 0)
+        {
+            seleccion[plat]--;
+            if (seleccion[plat] == 0)
+            {
+                seleccion.Remove(plat);
+            }
+        }
+    }
+
+    private int GetCantidadSeleccionada(Carta plat)
+    {
+        return seleccion.ContainsKey(plat) ? seleccion[plat] : 0;
+    }
+
+    private async Task EnviarComanda()
+    {
+        if (sv.idtaulanumero <= 0 || numeroronda > 3)
+        {
+            mensajeError = "Error al enviar la comanda.";
+            return;
+        }
+        foreach (var item in seleccion)
+        {
+            await sv.AfegirComandaAsync(item.Key.idcartaplat, item.Value, sv.idtaulanumero, numeroronda);
+        }
+        seleccion.Clear();
+        numeroronda++;
+    }
+
+    private void FilterPlatos()
+    {
+        cartaFiltrada = carta.Where(plat =>
+            (string.IsNullOrEmpty(selectedCategoria) || plat.categoriaplat == selectedCategoria) &&
+            (string.IsNullOrEmpty(selectedAlergen) || plat.alergenplat == selectedAlergen) &&
+            (string.IsNullOrEmpty(selectedIngrediente) || plat.ingredientsplat.Contains(selectedIngrediente))
+        ).ToList();
+    }
+
+    // Método para formatear la lista de ingredientes/alérgenos
+    private string FormatList(string input)
+    {
+        if (string.IsNullOrEmpty(input)) return "No disponible";
+
+        // Suponiendo que los valores están separados por comas
+        var items = input.Split(',').Select(item => item.Trim()).ToList();
+        return string.Join(", ", items);
+    }
+}
