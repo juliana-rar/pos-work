@@ -1,0 +1,255 @@
+﻿@page "/web"
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JING DUCK</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        html {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #0f0f0f, #1a1a1a);
+            color: #fff;
+            font-size: 1rem;
+            overflow-x: hidden;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        #pagina-completa {
+            display: block;
+            background-color:black;
+        }
+
+        .logo-img {
+            width: 80px;
+            height: auto;
+            margin-top: 1rem;
+            filter: drop-shadow(0 0 10px #00bfff);
+        }
+
+        .buffet-header {
+            text-align: center;
+            padding: 5rem 2rem 2rem 2rem;
+            background: linear-gradient(135deg, #111, #222);
+            box-shadow: 0 0 40px rgba(0, 183, 255, 0.4);
+            border-bottom: 2px solid #00bfff;
+        }
+
+            .buffet-header h1 {
+                font-size: 4rem;
+                margin: 0;
+                color: #00bfff;
+                text-shadow: 0 0 20px #00bfff;
+                letter-spacing: 2px;
+            }
+
+                .buffet-header h1:hover {
+                    transform: scale(1.05);
+                    transition: transform 0.4s ease;
+                }
+
+            .buffet-header p {
+                font-size: 1.5rem;
+                margin-top: 1rem;
+                color: #aaa;
+                text-shadow: 0 0 10px #333;
+            }
+
+        .reserva-header {
+            text-align: center;
+            font-size: 1.3rem;
+            padding: 3rem 2rem;
+            background: rgba(30, 30, 30, 0.9);
+            border-radius: 20px;
+            margin: 4rem auto;
+            max-width: 960px;
+            box-shadow: 0 0 30px #00bfff;
+        }
+
+            .reserva-header h2 {
+                color: #00bfff;
+                font-size: 2.7rem;
+                margin-bottom: 1rem;
+                text-shadow: 0 0 10px #00bfff;
+            }
+
+        .platos-estrella {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+            margin: 3rem auto;
+            max-width: 1200px;
+        }
+
+        .plato {
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: #2c2c2c;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            padding: 1.5rem;
+            border: 2px solid #555;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+            .plato:hover {
+                background-color: #ff4081;
+                transform: scale(1.08);
+                box-shadow: 0 0 30px rgba(255, 64, 129, 0.7);
+            }
+
+            .plato img {
+                width: 140px;
+                height: 140px;
+                border-radius: 50%;
+                object-fit: cover;
+                margin-bottom: 1rem;
+                border: 3px solid #444;
+                transition: transform 0.3s ease;
+            }
+
+                .plato img:hover {
+                    transform: scale(1.05);
+                }
+
+        .plato-desc {
+            font-size: 1.1rem;
+            text-align: center;
+            color: #eee;
+        }
+
+        .fotos-baix {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            padding: 3rem;
+            max-width: 1000px;
+            margin: 0 auto 5rem auto;
+        }
+
+        .foto-item {
+            max-width: 650px;
+            background-color: #1a1a1a;
+            border-radius: 20px;
+            box-shadow: 0 0 35px rgba(0, 183, 255, 0.3);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+            .foto-item:hover {
+                transform: scale(1.05);
+                box-shadow: 0 0 50px rgba(0, 183, 255, 0.5);
+            }
+
+            .foto-item img {
+                width: 100%;
+                border-bottom: 2px solid #444;
+            }
+
+        .foto-desc {
+            padding: 1.5rem;
+            font-size: 1.1rem;
+            color: #ddd;
+        }
+
+            .foto-desc strong {
+                color: #ff4081;
+            }
+
+        .foto-item.izquierda {
+            align-self: flex-start;
+            margin-right: auto;
+            transform: translateX(-30px);
+        }
+
+        .foto-item.derecha {
+            align-self: flex-end;
+            margin-left: auto;
+            transform: translateX(30px);
+        }
+
+        .info-extra {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 3rem;
+            margin: 4rem auto;
+            max-width: 960px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 0 25px rgba(0, 128, 255, 0.2);
+        }
+
+            .info-extra h3 {
+                font-size: 2.5rem;
+                color: #66ccff;
+                margin-bottom: 1rem;
+                text-shadow: 0 0 15px #0099ff;
+            }
+
+            .info-extra p {
+                font-size: 1.3rem;
+                color: #ccc;
+                line-height: 1.6;
+            }
+    </style>
+</head>
+
+<div id="pagina-completa">
+
+    <div class="buffet-header">
+        <h1>JING DUCK</h1>
+        <img src="images/logo.png" alt="Logo" class="logo-img">
+
+    </div>
+
+    <div class="reserva-header">
+        <h2>Vine a descobrir el nostre món!</h2>
+        <p>
+            Benvinguts a JING DUCK. El primer buffet lliure de <strong>pato asado</strong> a Europa.
+            El nostre exquisit <strong>pato</strong> és preparat per <strong>xefs xinesos</strong>, rostint-lo i tallant-lo al moment
+            per garantir frescor i sabor a cada mos. També oferim una gran varietat de plats autèntics de la gastronomia xinesa,
+            tot en <strong>buffet lliure</strong>. Vine i viu una experiència única!
+        </p>
+    </div>
+
+    <section class="platos-estrella">
+        <div class="plato">
+            <img src="images/sashimi.jpg" alt="Sashimi fresc">
+            <div class="plato-desc">Sashimi fresc i tallat al moment</div>
+        </div>
+        <div class="plato">
+            <img src="images/super roll.jpg" alt="Super roll">
+            <div class="plato-desc">Super roll farcit de sabors únics</div>
+        </div>
+        <div class="plato">
+            <img src="images/diferente.jpg" alt="Innovació">
+            <div class="plato-desc">Una proposta innovadora per sorprendre</div>
+        </div>
+    </section>
+
+    <section class="fotos-baix">
+        <div class="foto-item izquierda">
+            <img src="images/sushifondo1.jpg" alt="Interior del restaurant">
+        </div>
+        <div class="foto-item derecha">
+            <img src="images/sushibarco.jpg" alt="Plats variats">
+        </div>
+    </section>
+
+    <div class="info-extra">
+        <h3>Per què escollir-nos?</h3>
+        <p>
+            Al JING DUCK, combinem <strong>tradició i innovació</strong> per oferir-te una experiència única.
+            El nostre equip cuina amb passió i utilitza ingredients frescos de primera qualitat.
+            Reserva ara i descobreix per què som el <strong>referent en cuina asiàtica</strong> a Europa.
+        </p>
+    </div>
+
+</div>

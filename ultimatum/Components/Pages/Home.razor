@@ -1,0 +1,25 @@
+﻿@page "/home"
+<style>
+
+</style>
+<div class="backgroundprincipal">
+    <div class="pantallaprincipal">
+        <div class="botonsprincipals">
+            <button class="buto" @onclick="@(() => n.NavigateTo("/buffet"))">
+                🍣 Buffet Libre
+            </button>
+            <button class="buto" @onclick="@(() => n.NavigateTo("/menu"))">
+                📋 Menú del Día
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+
+</style>
+
+@code {
+    @inject NavigationManager n
+
+}

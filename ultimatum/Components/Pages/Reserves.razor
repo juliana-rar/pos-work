@@ -1,0 +1,38 @@
+﻿@page "/reserves"
+@using Microsoft.JSInterop
+@using ultimatum.Data
+@inject ServeiDades sv
+@inject NavigationManager nav
+@inject ApplicationDbContext _db
+@inject ApplicationDbContext _context
+
+
+<h1>Llistat de reserves</h1>
+
+@if (reserves == null)
+{
+    <p>Carregant reserves...</p>
+}
+else if (!reserves.Any())
+{
+    <p>No hi ha reserves encara.</p>
+}
+else
+{
+    <ul>
+        @foreach (var reserva in reserves)
+        {
+            <li>
+                @reserva.nomreserva - @reserva.datareserva.ToString("dd/MM/yyyy") a les @reserva.horarireserva
+            </li>
+        }
+    </ul>
+}
+@code {
+    private List<Reserva> reserves;
+
+    protected override async Task OnInitializedAsync()
+    {
+        reserves = await sv.ObtenirReservaAsync();
+    }
+}

@@ -1,0 +1,63 @@
+﻿@page "/navigator"
+
+<div class="navigator-arrows">
+    <button class="arrow-button" @onclick="OnLeftClick" aria-label="Fletxa esquerra">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+    </button>
+
+    <button class="arrow-button" @onclick="OnRightClick" aria-label="Fletxa dreta">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+    </button>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnLeftClick { get; set; }
+    [Parameter] public EventCallback OnRightClick { get; set; }
+}
+
+<style>
+    .navigator-arrows {
+        position: absolute;
+        bottom: 50px;
+        right: 50px;
+        display: flex;
+        gap: 1rem;
+        z-index: 1000;
+    }
+
+    .arrow-button {
+        background: transparent;
+        border: 0.7px solid #aaa;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 50%;
+        transition: background-color 0.3s ease;
+        background: linear-gradient(145deg, #e0e0e0, #ffffff);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3), inset -1px -1px 4px rgba(255, 255, 255, 0.8), inset 1px 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+        .arrow-button:hover {
+            background: linear-gradient(145deg, #d8d8d8, #f5f5f5);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.25), inset -1px -1px 4px rgba(255, 255, 255, 0.7), inset 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .arrow-button svg {
+            width: 32px;
+            height: 32px;
+            stroke: #333;
+        }
+
+    .arrow-button:active {
+        background: #cccccc;
+        transform: translateY(1px);
+        box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.3), inset -1px -1px 3px rgba(255, 255, 255, 0.6);
+    }
+
+
+
+</style>

@@ -10,11 +10,21 @@ namespace ultimatum.Data
         public virtual DbSet<Taula> Taula { get; set; }
         public virtual DbSet<Carta> Carta { get; set; }
         public virtual DbSet<Detallcomanda> Detallcomanda { get; set; }
+        public DbSet<Reserva> Reserva { get; set; }
 
-        //nouuu ?!?!
-        //public async Task<List<Comanda>> ObtenirComandaAsync()
-        //{
-        //    return await Comanda.FromSqlRaw("EXEC ObtenirComanda").ToListAsync();
-        //}
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder); // Llama a la implementación base
+            modelBuilder.Entity<JoinComanda>()
+            .Property(j => j.preuplat)
+            .HasColumnType("decimal(18,2)");
+
+            modelBuilder.Entity<JoinComanda>().HasNoKey();
+
+            modelBuilder.Entity<Carta>()
+                .Property(c => c.preuplat)
+                .HasPrecision(18, 2);  // 18 precisio total, 2 es la escala en decimals
+        }
     }
 }

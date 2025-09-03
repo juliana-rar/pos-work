@@ -9,7 +9,7 @@ namespace ultimatum.Data
         public int idcomanda { get; set; }
         public int idcartaplat { get; set; }
         public int numeroronda { get; set; }
-        public int quantitatcomanda { get; set; }
+        public int? quantitatcomanda { get; set; }
 
         // Relaciones amb comanda i carta
         public Comanda? Comanda { get; set; }

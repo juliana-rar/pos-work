@@ -7,13 +7,116 @@
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager n
 @using Microsoft.EntityFrameworkCore
-@inject ApplicationDbContext _db 
+@inject ApplicationDbContext _db
 @inject ApplicationDbContext _context
 @using System.IO
 @using System.Net.Http.Headers
+@using Microsoft.Data.SqlClient
 
-<h3>Comandes</h3>
+<style>
+   /*  .comandes-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.7rem;
+    margin-top: 1rem;
+    margin-left: 1rem;
+    margin-right: 1rem;
+} */
+    .comandes-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr); /* 8 columnas */
+        gap: 2rem;
+        padding:3rem;
+        margin-top: 1rem;
+        margin-left: 1rem;
+        margin-right: 1rem;
+    }
 
+
+.comandes-card {
+    background-color: #f9f9f9;
+    border: 1px solid #ccc;
+    padding: 1rem;
+    border-radius: 10px;
+    box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+    flex: 1 1 auto;  
+    height: auto;
+    overflow-y: auto;
+    max-height: 30rem;
+    padding-bottom: 2rem;
+    position: relative; 
+}
+
+     Personalització de la barra de desplaçament 
+    .comandes-card::-webkit-scrollbar {
+        width: 8px;  Ample de la barra de desplaçament vertical 
+    }
+
+    .comandes-card::-webkit-scrollbar-thumb {
+        background-color: #888;  Color de la barra de desplaçament 
+        border-radius: 12px;  Bordes arrodonits per a la barra de desplaçament 
+        border: 2px solid #f9f9f9;  Espai entre la barra i el fons 
+    }
+
+        .comandes-card::-webkit-scrollbar-thumb:hover {
+            background-color: #555;  Color quan passa el ratolí per sobre de la barra 
+        }
+
+    .comandes-card::-webkit-scrollbar-track {
+        background-color: #f1f1f1;  Color del fons de la barra de desplaçament 
+        border-radius: 12px;  Bordes arrodonits per a la pista 
+    }
+
+
+.rondacomanda {
+    margin-top: 0.5rem;
+    padding-left: 1rem;
+    font-style: italic;
+    margin-bottom: 0.5rem;
+}
+
+.info-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+    .info-header .taula {
+        font-size: 1.3rem;
+        font-weight: bold;
+        text-align: center;
+        flex: 1;
+    }
+
+    .info-header .estat,
+    .info-header .data {
+        flex: 1;
+        font-weight: bold;
+    }
+
+    .info-header .data {
+        text-align: right;
+        color: grey;
+        white-space: nowrap;
+        font-size: 0.7rem;
+        
+    }
+
+    .info-header .estat {
+        text-align: left;
+    }
+
+
+
+.error-message {
+    color: red;
+    font-weight: bold;
+    margin-top: 1rem;
+}
+
+
+</style>
 @if (comandes == null)
 {
     <p>Carregant comandes...</p>
@@ -24,33 +127,45 @@ else if (!comandes.Any())
 }
 else
 {
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Número</th>
-                <th>Data</th>
-                <th>Estat</th>
-                <th>Taula</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var comanda in comandes)
-            {
-                <tr>
-                    <td>@comanda.idcomanda</td>
-                    <td>@comanda.numerocomanda</td>
-                    <td>@comanda.datacomanda</td>
-                    <td>@comanda.estatcomanda</td>
-                    <td>@comanda.idtaulanumero</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="comandes-container">
+        @foreach (var grupMesa in comandes
+       .GroupBy(c => new { c.idtaulanumero, c.datacomanda, c.estatcomanda }))
+        {
+            <div class="comandes-card">
+                <div class="info-header">
+                    <div class="estat">@(grupMesa.Key.estatcomanda ? "Activa" : "Inactiva")</div>
+                    <div class="taula">Taula @grupMesa.Key.idtaulanumero</div> 
+                    <div class="data">@grupMesa.Key.datacomanda.ToLocalTime().ToString("HH:mm dd/MM yy")</div>
+
+            </div>
+
+                @foreach (var ronda in grupMesa.GroupBy(c => c.numeroronda))
+                {
+                    <div class="rondacomanda">
+                        <strong>Ronda @ronda.Key:</strong><br />
+                        @{
+                            var platsList = ronda.Select(p => $"{p.nomplat} ({p.quantitatplat} {p.unitatplat})").ToList();
+                            for (int i = 0; i < platsList.Count; i += 5)
+                            {
+                                var sublist = platsList.Skip(i).Take(5);
+                                <div>@string.Join(",", sublist)</div>
+                            }
+                        }
+                    </div>
+
+                }
+            </div>
+        }
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(missatgeError))
+{
+    <div class="error-message">@missatgeError</div>
 }
 
 @code {
-    private List<Comanda> comandes = new List<Comanda>();
+    private List<JoinComanda> comandes = new List<JoinComanda>();
     private string missatgeError = "";
 
     protected override async Task OnInitializedAsync()
@@ -63,18 +178,9 @@ else
 
             if (!string.IsNullOrEmpty(idusuari))
             {
-                foreach (Claim claim in user.Claims)
-                {
-                    if (claim.Type.Contains("nameidentifier"))
-                    {
-                        sv.idusuariautenticat = claim.Value;
-                    }
-                }
+                sv.idusuariautenticat = idusuari;
 
                 comandes = await sv.ObtenirComandaAsync();
-
-                // Depuración: Ver si se están obteniendo datos
-                Console.WriteLine($"Número de comandes obtenidas: {comandes.Count}");
 
                 if (comandes == null || !comandes.Any())
                 {
@@ -86,12 +192,16 @@ else
                 missatgeError = "Error: Usuari no autenticat.";
             }
         }
+        catch (SqlException sqlEx)
+        {
+            missatgeError = "Error de base de dades obtenint les comandes.";
+            Console.WriteLine($"SQL Error: {sqlEx.Message}");
+        }
         catch (Exception ex)
         {
             missatgeError = $"Error carregant comandes: {ex.Message}";
-            Console.WriteLine($"Detalls de l'error: {ex.StackTrace}");
+            Console.WriteLine($"Excepció: {ex.Message}");
+            Console.WriteLine($"StackTrace: {ex.StackTrace}");
         }
     }
-
 }
-

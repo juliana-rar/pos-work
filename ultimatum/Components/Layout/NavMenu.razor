@@ -1,97 +1,102 @@
-﻿@implements IDisposable
+﻿@inject NavigationManager NavigationManager
+<style>
+    .navpadre {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
 
-@inject NavigationManager NavigationManager
+    .navbar {
+        display: flex;
+        justify-content: flex-end; /* Alineación a la derecha */
+        align-items: center;
+        background-color: #bdc3c7;
+        color: white;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        user-select: none;
+        padding: 1rem;
+        width: 100%;
+    }
 
-<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
+    .navbar-brand {
+        font-size: 1.5rem;
+        text-decoration: none;
+        color: white;
+        font-weight: bold;
+        margin-right: auto; /* Asegura que el logo se mantenga a la izquierda */
+    }
+
+    .nav-scrollable {
+        display: flex;
+        justify-content: flex-end; /* Alineación a la derecha */
+        background-color: #bdc3c7;
+        padding: 0.5rem 2rem;
+        overflow-x: auto;
+        white-space: nowrap;
+/*         border-bottom: 2px solid #444;
+ */        width: 100%;
+        flex-grow: 1; /* Para que ocupe todo el espacio disponible */
+    }
+
+    .nav-link {
+        text-decoration: none;
+        color: white;
+        margin: 0 1rem;
+        font-size: 1rem;
+        transition: color 0.3s ease;
+    }
+
+        .nav-link:hover {
+            color: #909497;
+        }
+
+        .nav-link button {
+            background: none;
+            border: none;
+            padding: 0;
+            font: inherit;
+            color: inherit;
+            cursor: pointer;
+        }
+
+    .navbar-toggler {
+        display: none;
+    }
+
+    .nav-link {
+        margin: 0.5rem 0;
+    }
+
+</style>
+
+<div class="navpadre">
+    <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+    <div class="nav-scrollable" style="display: @(ShowNavbar ? "flex" : "none")" onclick="document.querySelector('.navbar-toggler').click()">
         <a class="navbar-brand" href="">ultimatum</a>
-    </div>
-</div>
-
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
-
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="buffet">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Buffet
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="comandesadmin">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> ComandesAdmin
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="comandes">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Comandes
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="hola">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Hola
-            </NavLink>
-        </div>
-		
-			<div class="nav-item px-3">
- 	<NavLink class="nav-link" href="datagrid-features">
- 	<span class="syncfusion-blazor-icons syncfusion-blazor-icon-datagrid" aria-hidden="true"></span><span class="displayText">DataGrid</span>
- 	</NavLink>
- 	</div>
-
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="auth">
-                <span class="bi bi-lock-nav-menu" aria-hidden="true"></span> Auth Required
-            </NavLink>
-        </div>
-
+        <NavLink class="nav-link" href="home">
+            <img src="personal/home.svg" alt="Home" style="width: 20px; height: 20px; margin-right: 0.5rem;" />
+        </NavLink>
+        <NavLink class="nav-link" href="comandesadmin">Administra comandes</NavLink>
+        <NavLink class="nav-link" href="comandes">Comandes</NavLink>
+        <NavLink class="nav-link" href="tpv">Tpv</NavLink>
+        <NavLink class="nav-link" href="web">web</NavLink>
+        <NavLink class="nav-link" href="reserves">Reservas</NavLink>
         <AuthorizeView>
             <Authorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Manage">
-                        <span class="bi bi-person-fill-nav-menu" aria-hidden="true"></span> @context.User.Identity?.Name
-                    </NavLink>
-                </div>
-                <div class="nav-item px-3">
-                    <form action="Account/Logout" method="post">
-                        <AntiforgeryToken />
-                        <input type="hidden" name="ReturnUrl" value="@currentUrl" />
-                        <button type="submit" class="nav-link">
-                            <span class="bi bi-arrow-bar-left-nav-menu" aria-hidden="true"></span> Logout
-                        </button>
-                    </form>
-                </div>
+                <NavLink class="nav-link" href="Account/Manage">@context.User.Identity?.Name</NavLink>
+                <form action="Account/Logout" method="post" style="display:inline;">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+                    <button type="submit" class="nav-link">Tanca sessió</button>
+                </form>
             </Authorized>
             <NotAuthorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Register">
-                        <span class="bi bi-person-nav-menu" aria-hidden="true"></span> Register
-                    </NavLink>
-                </div>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Login">
-                        <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span> Login
-                    </NavLink>
-                </div>
+                <NavLink class="nav-link" href="Account/Register">Regista't</NavLink>
+                <NavLink class="nav-link" href="Account/Login">Inicia sessió</NavLink>
             </NotAuthorized>
         </AuthorizeView>
-    </nav>
+    </div>
 </div>
-
 @code {
     private string? currentUrl;
 
@@ -100,6 +105,16 @@
         currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
         NavigationManager.LocationChanged += OnLocationChanged;
     }
+    private bool ShowNavbar =>
+      !NavigationManager.Uri.Contains("/home") &&
+      !NavigationManager.Uri.Contains("/buffet") &&
+      !NavigationManager.Uri.Contains("/web") &&
+        !NavigationManager.Uri.Contains("/tpv") &&
+                !NavigationManager.Uri.Contains("/comandesadmin") &&
+
+          !NavigationManager.Uri.Contains("/comandes");
+
+
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
@@ -112,4 +127,3 @@
         NavigationManager.LocationChanged -= OnLocationChanged;
     }
 }
-

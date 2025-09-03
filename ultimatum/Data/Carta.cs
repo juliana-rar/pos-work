@@ -12,7 +12,7 @@ namespace ultimatum.Data
         public int? quantitatplat { get; set; }
         public string? categoriaplat { get; set; }
         public string? alergenplat { get; set; }
-        public decimal preuplat { get; set; }
+        public decimal? preuplat { get; set; }
         public string? ingredientsplat { get; set; }
         public int? unitatplat { get; set; }
 

@@ -1,0 +1,650 @@
+﻿@page "/tpv"
+@using ultimatum.Data
+@inject ServeiDades sv
+@inject NavigationManager nav
+@using System.Security.Claims
+@inject HttpClient Http
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager n
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext _db
+@inject ApplicationDbContext _context
+@using System.IO
+@using System.Net.Http.Headers
+@using Microsoft.Data.SqlClient
+@inject IJSRuntime JS
+
+
+
+<style>
+    .tpv-container {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr); /* 8 columnas */
+        gap: 2rem;
+
+
+    margin-top: 1rem;
+    margin-left: 1rem;
+    margin-right: 1rem;
+    }
+    .tpv-card {
+    background-color: #f9f9f9;
+    border: 1px solid #ccc;
+    padding: 1rem;
+    border-radius: 10px;
+    box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+    flex: 1 1 auto;
+    height: auto;
+    overflow-y: auto;
+    max-height: 28rem;
+    padding-bottom: 2rem;
+    position: relative;
+    }
+    .tpv-card::-webkit-scrollbar {
+    width: 8px;
+    }
+    .tpv-card::-webkit-scrollbar-thumb {
+    background-color: #888;
+    border-radius: 12px;
+    border: 2px solid #f9f9f9;
+    }
+    .tpv-card::-webkit-scrollbar-thumb:hover {
+    background-color: #555;
+    }
+    .tpv-card::-webkit-scrollbar-track {
+    background-color: #f1f1f1;
+    border-radius: 12px;
+    }
+    .rondacomanda {
+    margin-top: 0.5rem;
+    padding-left: 1rem;
+    font-style: italic;
+    margin-bottom: 0.5rem;
+    }
+    .tpv-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+    }
+    .tpv-header .taula {
+    font-size: 1.3rem;
+    font-weight: bold;
+    text-align: center;
+    flex: 1;
+    }
+    .tpv-header .estat,
+    .tpv-header .data {
+    flex: 1;
+    font-weight: bold;
+    }
+    .tpv-header .data {
+    text-align: right;
+    color: grey;
+    white-space: nowrap;
+    font-size: 0.7rem;
+    }
+    .tpv-header .estat {
+    text-align: left;
+    }
+    .error-message {
+    color: red;
+    font-weight: bold;
+    margin-top: 1rem;
+    }
+    .pay-button {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    padding: 10px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    }
+    .modal {
+    display: @(showModal ? "flex" : "none");
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 48%; /* El modal ocupa el 100%  */
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8); /* Fondo oscuro y semitransparente */
+    justify-content: right; /* Centra el contenido dentro del modal */
+    align-items: center; /* Centra el contenido verticalmente */
+    z-index: 9999; /* Asegura que el modal esté por encima de otros elementos */
+    overflow-y: hidden; 
+    }
+    .modal-content {
+    background-color: white;
+    padding: 2px;
+    border-radius: 0; /* Elimina bordes redondeados para que ocupe toda la pantalla */
+    width: 100%; /* Ocupa todo el ancho */
+    height: 100%; /* Ocupa toda la altura */
+    display: flex;
+    flex-direction: column; /* Organiza el contenido de arriba a abajo */
+    justify-content: flex-start; /* Alinea el contenido desde arriba */
+    overflow-y: hidden; 
+    }
+    .modal-content h2 {
+    text-align: end;
+    font-weight: bold;
+    margin-top: 1rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    }
+    .modal-content table {
+    font-size: 0.85rem;
+    background-color: #f5f5f5;
+    color: #333;
+    width: 100%;
+    border-collapse: collapse;
+    }
+    .modal-content th,
+    .modal-content td {
+    padding: 10px;
+    border: 1px solid #ccc;
+    text-align: left;
+    }
+    .modal-content thead {
+    background-color: #e0e0e0;
+    }
+    .modal-content tr:nth-child(even) {
+    background-color: #f0f0f0;
+    }
+    .close-button:hover {
+    color: grey;
+    }
+    .tpvmodal-calculadora{
+    display:flex;
+    justify-content:right;
+    }
+    .modal-content > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end; 
+    }
+    .align-right {
+    align-self: flex-end;
+    width: auto;
+    }
+    .llistaplats {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center; 
+    padding: 0.3rem 0.3rem;
+    }
+    .llistaplats-wrapper {
+    max-height: 280px;
+    overflow-y: auto;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(150,150,150,0.3) transparent;
+    }
+    .llistaplats-wrapper::-webkit-scrollbar {
+    width: 10px;
+    }
+    .llistaplats-wrapper::-webkit-scrollbar-thumb {
+    background: rgba(150, 150, 150, 0.3);
+    border-radius: 10px;
+    }
+    .llistaplats-wrapper::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 100, 100, 0.5);
+    }
+    .llistaplats-wrapper > table:nth-child(1) {
+    border-collapse: collapse;
+    min-width: 830px;
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    border-radius: 0.5rem;
+    overflow: hidden;
+    transition: box-shadow 0.3s ease;
+    }
+    .llistaplats-wrapper > table:nth-child(1):hover {
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+    }
+    .llistaplats-wrapper > table:nth-child(1) thead tr:nth-child(1) th:nth-child(1),
+    .llistaplats-wrapper > table:nth-child(1) thead tr:nth-child(1) th:nth-child(2) {
+    padding: 8px 15px;
+    background: lightgrey;
+    color: #fff;
+    font-weight: 500;
+    font-size: 15px;
+    text-align: left;
+    white-space: nowrap;
+    position: sticky;
+    margin-right:0.3rem;
+    top: 0;
+    z-index: 2;
+    }
+    .llistaplats-wrapper > table:nth-child(1) tbody tr:nth-child(even) {
+    background-color: #f8fafb;
+    }
+    .llistaplats-wrapper > table:nth-child(1) tbody tr:hover {
+    background-color: #d6f5e9;
+    transition: background-color 0.2s ease;
+    }
+    .llistaplats-wrapper > table:nth-child(1) tbody tr td:nth-child(1) {
+    padding: 5px;
+    white-space: nowrap;
+    text-align: left;
+    }
+    .llistaplats-wrapper > table:nth-child(1) tbody tr td:nth-child(2) {
+    padding: 5px;
+    white-space: nowrap;
+    text-align: center;
+    width: 220px;
+    }
+    .tpv-header .taula-tpv {
+    position: sticky;
+    top: 0;
+    background-color: white;
+    z-index: 10;   
+    }
+
+
+
+    .modal-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 2rem;
+    margin-right: 2.7rem;
+    margin-bottom: 1.3rem;
+    }
+
+
+
+    .arrow-left, .arrow-right, .arrow-up, .arrow-down{
+    padding: 10px 20px;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    border-radius: 5px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3), inset -1px -1px 4px rgba(255, 255, 255, 0.8), inset 1px 1px 2px rgba(0, 0, 0, 0.1);
+    background: linear-gradient(145deg, #e0e0e0, #ffffff);
+    }
+
+    .tpv-left, .tpv-right, .tpv-up, .tpv-down{
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    }
+
+
+    .tpv-dobletick, .tpv-cross, .tpv-ticket{
+    width: 50px; 
+    height: 50px; 
+    object-fit: contain; 
+    }
+
+
+    .left-button, .right-button, .close-button {
+    padding: 10px 20px;
+    margin-top: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    border-radius: 5px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3), inset -1px -1px 4px rgba(255, 255, 255, 0.8), inset 1px 1px 2px rgba(0, 0, 0, 0.1);
+    background: linear-gradient(145deg, #e0e0e0, #ffffff);
+    }
+    .left-button:hover, .right-button:hover, .close-button:hover, .arrow-left:hover, .arrow-right:hover, .arrow-up:hover, .arrow-down:hover{
+    background: linear-gradient(145deg, #d8d8d8, #f5f5f5);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 10px rgba(0, 0, 0, 0.25), inset -1px -1px 4px rgba(255, 255, 255, 0.7), inset 1px 1px 2px rgba(0, 0, 0, 0.1);
+    }
+    .left-button:active, .right-button:active, .close-button:active, .arrow-left:active, .arrow-right:active, .arrow-up:active, .arrow-down:active {
+    background: #cccccc;
+    transform: translateY(2px);
+    box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.3), inset -1px -1px 3px rgba(255, 255, 255, 0.6);
+    }
+
+
+
+
+    .preu-unitari {
+    text-align: center; /* Alinea el texto a la derecha */
+    }
+    .tpv-pagament {
+    width: 550px; /* Amplada de la taula */
+    margin-left: auto;
+    margin-right: auto;
+    text-align: right; /* Alinea tot el contingut a la dreta */
+    }
+    .llistapagamenta {
+    display: flex;
+    flex-direction: column;
+    justify-content: right;
+    align-items: flex-end; 
+    width: 840px;
+    font-size:0.2rem;
+    margin-left:3.2rem;
+    }
+    .llistapagamenta table {
+    width: 100%;
+    margin-right: 2.15rem;
+    text-align: right; 
+    border-collapse:collapse;
+    table-layout: fixed; /*Columnes respectin l'amplada definida als th*/
+    }
+    .llistapagamenta td, .llistapagamenta th {
+    padding: 0.25rem; /* Molt poc padding a dalt i baix */
+    line-height: 1;          
+    }
+    .llistapagamenta td{
+    text-align:right;
+    font-size: 0.75rem;    
+    font-weight:bold;
+    }
+    .llistapagamenta th{
+    text-align: center; 
+    width: 220px;
+    font-size: 0.9rem;       
+    }
+    .llistaprepagamenta{
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-end; /* Centra el contenedor de la tabla */
+    width: 835px;
+    margin-right:0.8rem;
+    }
+    .llistaprepagamenta table {
+    width: 100%;
+    text-align: center; /* Alinea el contenido de la tabla a la derecha */
+    }
+    .llistaprepagamenta td {
+    text-align: center; /* Alinea el texto de las celdas a la derecha */
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    }
+    .llistaprepagamenta th {
+    text-align: center;
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    }
+    .preu-box {
+    width: 220px; /
+    min-width: 220px;
+    text-align: right;
+    padding: 0.5rem 1rem;
+    margin: 0.3rem 0;
+    background-color: #f0f0f0;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 1rem;
+    }
+    .no-scroll {
+    overflow: hidden;
+    height: 100vh;
+    }
+</style>
+
+@if (comandes == null)
+{
+    <p>Carregant comandes...</p>
+}
+else if (!comandes.Any())
+{
+    <p>No hi ha comandes disponibles.</p>
+}
+else
+{
+    <div class="tpv-container">
+        @foreach (var grupMesa in comandes
+    .GroupBy(c => new { c.idtaulanumero, c.datacomanda, c.estatcomanda }))
+        {
+            <div class="tpv-card">
+                <div class="tpv-header">
+                    <div class="estat">@(grupMesa.Key.estatcomanda ? "Activa" : "Inactiva")</div>
+                    <div class="taula">Taula @grupMesa.Key.idtaulanumero</div>
+                    <div class="data">@grupMesa.Key.datacomanda.ToLocalTime().ToString("HH:mm dd/MM yy")</div>
+
+                </div>
+                @foreach (var ronda in grupMesa.GroupBy(c => c.numeroronda))
+                {
+                    <div class="rondacomanda">
+                        <strong>Ronda @ronda.Key:</strong><br />
+                        @{
+                            var platsList = ronda.Select(p => $"{p.nomplat} ({p.quantitatplat} {p.unitatplat})").ToList();
+                            for (int i = 0; i < platsList.Count; i += 5)
+                            {
+                                var sublist = platsList.Skip(i).Take(5);
+                                <div>@string.Join(",", sublist)</div>
+                            }
+                        }
+                    </div>
+                }
+                <button class="pay-button" @onclick="() => OpenModal(grupMesa.Key.idtaulanumero)">Pagar</button>
+            </div>
+        }
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(missatgeError))
+{
+    <div class="error-message">@missatgeError</div>
+}
+
+@if (showModal)
+{ 
+    <div class="modal">
+        <div class="modal-content">
+            <h2 class="taula-tpv" colspan="2" style="text-align:center;">Taula @mesaSeleccionada</h2>
+
+            <div>
+
+                <div class="llistaplats">
+                    <div class="llistaprepagamenta">
+                        <table>
+                            <tr>
+                                <td>Plats</td>
+                                <th class="preu-box">Preu unitari</th>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="llistaplats-wrapper">
+
+                        <table>
+
+                            <tbody>
+                                @foreach (var plat in platsAcompletar)
+                                {
+                                    var platInfo = plat.Split(" - ");
+                                    var platNom = platInfo[0];  
+                                    var platPreu = platInfo[1]; 
+
+                                    <tr>
+                                        <td>@platNom</td>
+                                        <td>@platPreu</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="llistapagamenta">
+                        @*  @foreach (var taula in taules)
+                    { *@
+                        <table>
+                            <tr>
+                                <td>Total a pagar</td>
+                                <th class="td-valor"><strong>@totalPagar.ToString("0.00") €</strong></th>                                         
+                            </tr>
+                            <tr>
+                                <td>Pagament del client</td>                                     
+                                @* @(taula.pagamenttaula?.ToString("0.00") ?? "0.00")*@                                        
+                                <th class="td-valor"><strong>@pagamentClient €</strong></th>
+                            </tr>
+                            <tr>
+                                <td>Canvi a donar</td>
+                                <th class="td-valor">
+                                    <strong>
+                                        @*                                             @((taula.Canvi ?? 0) < 0 ? 0 : (taula.Canvi ?? 0)).ToString("0.00")*@
+                                    </strong>
+                                </th>
+                            </tr>
+                        </table>
+
+                        @*  } *@
+                    </div>
+                    <div class="tpvmodal-calculadora">
+                        @*<Tpvcalculadora idtaulanumero="@taula.idtaulanumero" OnPagamentClient="valor => ActualitzarPagament(taula.idtaulanumero, valor)" />*@            
+                        <Tpvcalculadora />                
+                    </div>
+                </div>
+            </div>
+            <div>
+                <div class="modal-buttons">
+                    <button class="arrow-left">
+                        <img src="/personal/arrowleft.svg" alt="Logo" class="tpv-left">
+                    </button>
+                    <button class="arrow-right">
+                        <img src="/personal/arrowright.svg" alt="Logo" class="tpv-right">
+                    </button>
+                    <button class="arrow-down">
+                        <img src="/personal/arrowdown.svg" alt="Logo" class="tpv-down">
+                    </button>
+                    <button class="arrow-up">
+                        <img src="/personal/arrowup.svg" alt="Logo" class="tpv-up">
+                    </button>
+                    <button class="close-button" @onclick="CloseModal">
+                        <img src="/personal/cross.svg" alt="Logo" class="tpv-cross">
+                    </button>
+                    <button class="left-button">
+                        <img src="/personal/ticket.svg" alt="Logo" class="tpv-ticket">
+                    </button>
+                    <button @onclick="ConfirmarPagament" class="right-button">
+                        <img src="/personal/tick.svg" alt="Logo" class="tpv-dobletick">
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@code {
+    private List<JoinComanda> comandes = new List<JoinComanda>();
+    private string missatgeError = "";
+    private bool showModal = false;
+    private string mesaSeleccionada = "";
+    private List<string> platsAcompletar = new List<string>();
+    private List<Taula> taules = new();
+
+    private decimal totalPagar = 0;
+    private decimal pagamentClient= 0;
+    private decimal canvi = 0;
+
+    private void ActualitzarPagament(int idtaulanumero, string valor)
+    {
+        if (decimal.TryParse(valor, out var resultat))
+        {
+            var taula = taules.FirstOrDefault(t => t.idtaulanumero == idtaulanumero);
+            if (taula != null)
+            {
+                taula.pagamenttaula = resultat;
+                StateHasChanged();
+            }
+        }
+    }
+    private void ConfirmarPagament()
+    {
+        Console.WriteLine($"Pagament confirmat per la taula {mesaSeleccionada}. Total: {totalPagar}.");
+        CloseModal();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (showModal)
+        {
+            await JS.InvokeVoidAsync("document.body.classList.add", "no-scroll");
+        }
+        else
+        {
+            await JS.InvokeVoidAsync("document.body.classList.remove", "no-scroll");
+        }
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        pagamentClient = sv.pagamentclient;
+        Console.WriteLine("2="+pagamentClient);
+        StateHasChanged();
+        try
+        {
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+            var idusuari = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!string.IsNullOrEmpty(idusuari))
+            {
+                sv.idusuariautenticat = idusuari;
+
+                comandes = await sv.ObtenirComandaAsync();
+
+                if (comandes == null || !comandes.Any())
+                {
+                    missatgeError = "No s'han trobat comandes o no tens permisos.";
+                }
+            }
+            else
+            {
+                missatgeError = "Error: Usuari no autenticat.";
+            }
+        }
+        catch (SqlException sqlEx)
+        {
+            missatgeError = "Error de base de dades obtenint les comandes.";
+            Console.WriteLine($"SQL Error: {sqlEx.Message}");
+        }
+        catch (Exception ex)
+        {
+            missatgeError = $"Error carregant comandes: {ex.Message}";
+            Console.WriteLine($"Excepció: {ex.Message}");
+            Console.WriteLine($"StackTrace: {ex.StackTrace}");
+        }
+    }
+
+    private void OpenModal(int? idMesa)
+    {
+        if (idMesa.HasValue)
+        {
+            var plats = comandes
+                .Where(c => c.idtaulanumero == idMesa.Value)
+                .Select(p => $"{p.nomplat} ({p.quantitatplat} {p.unitatplat}) - {(p.preuplat ?? 0):0.00} €")
+                .ToList();
+            mesaSeleccionada = idMesa.Value.ToString();
+            platsAcompletar = plats;
+             totalPagar = comandes
+            .Where(c => c.idtaulanumero == idMesa.Value)
+            .Sum(c => c.totalplat);
+            showModal = true;
+            StateHasChanged();
+        }
+        else
+        {
+            missatgeError = "Mesa no vàlida";
+        }
+    }
+    private void CloseModal()
+    {
+        showModal = false;
+    }  
+}
+<script>
+    function setupEscapeKeyListener(dotNetHelper) {
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                dotNetHelper.invokeMethodAsync('OnEscapeKeyPressed');
+            }
+        });
+    }
+</script>

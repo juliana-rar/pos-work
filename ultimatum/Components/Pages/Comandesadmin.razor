@@ -10,166 +10,247 @@
 @using System.IO
 @using System.Net.Http.Headers
 
-<h3>Crear plat</h3>
 
-<div class="input-group">
-    <input @bind="nuevoNombre" placeholder="Nom del plat" class="form-control" />
-    <input @bind="nuevoPrecio" type="number" placeholder="Preu" class="form-control" />
-    <input @bind="unitatPlat" type="number" placeholder="Unitat" class="form-control" />
+<div class="formularis-admin">
+    <div class="form-section">
+        <h3 class="titolform-section">Afegir plat</h3>
+        <div class="input-row">
+            <div class="form-group">
+                <input id="nomplat" @bind="nuevoNombre" placeholder="Nom del plat" class="form-control" />
+            </div>
 
-</div>
+            <div class="form-group">
+                <input id="preuplat" @bind="nuevoPrecio" type="number" placeholder="0 €" class="form-control" />
+            </div>
 
-<div class="input-group mt-3">
-    <select @bind="categoriaSeleccionada" class="form-control" placeholder="Selecciona una categoria">
-        <option value="" disabled selected>Selecciona una categoría</option>
-        <option value="Entrant">Entrant</option>
-        <option value="Beguda">Beguda</option>
-        <option value="Fregits">Fregits</option>
-        <option value="Plancha">Plancha</option>
-        <option value="Arros i pasta">Arros i pasta</option>
-        <option value="Nigiri">Nigiri</option>
-        <option value="Maki">Maki</option>
-        <option value="Uramaki">Uramaki</option>
-        <option value="Temaki">Temaki</option>
-        <option value="Futomaki">Futomaki</option>
-        <option value="Sashimi">Sashimi</option>
-        <option value="Gunkan">Gunkan</option>
-        <option value="Ozshizushi">Ozshizushi</option>
-        <option value="Inari">Inari</option>
-        <option value="Sashimi">Sashimi</option>
-    </select>
-</div>
+            <div class="form-group">
+                <input id="unitatplat" @bind="unitatPlat" type="number" placeholder="1 unitat/s" class="form-control" />
+            </div>
+        </div>
 
-<div class="input-group mt-3">
-    <select @onchange="ActualizarAlergenos" multiple class="form-control" placeholder="Selecciona un o més alergens">
-        <option value="" disabled selected>Selecciona el/els alergens</option>
-        <option value="Gluten">Gluten</option>
-        <option value="Làctis">Làctis</option>
-        <option value="Fruits secs">Fruits secs</option>
-        <option value="Marisc">Marisc</option>
-        <option value="Ous">Ous</option>
-        <option value="Soja">Soja</option>
-        <option value="Sèsam">Sèsam</option>
-    </select>
-</div>
+        <div class="form-group seleccionarimagen">
+            <input type="file" id="fileInput" @onchange="SeleccionarImagen" />
+         </div>
 
-<div class="input-group mt-3">
-    <select @onchange="ActualizarIngredientes" multiple class="form-control" placeholder="Selecciona uno o más ingredientes">
-        <option value="" disabled selected>Selecciona el/los ingredientes</option>
-        <option value="Arros">Arros</option>
-        <option value="Aguacate">Aguacate</option>
-        <option value="Pepino">Pepino</option>
-        <option value="Salmó">Salmó</option>
-        <option value="Llagostins">Llagostins</option>
-        <option value="Tonyina">Tonyina</option>
-        <option value="Formatge crema">Formatge crema</option>
-        <option value="Alga nori">Alga nori</option>
-        <option value="Cranc">Cranc</option>
-    </select>
-</div>
+        <div class="form-group">
+@*             <label for="categoria">Categoria</label>
+ *@            <select @bind="categoriaSeleccionada" class="form-control categoriaform-control">
+                <option value="" disabled selected>Selecciona una categoria</option>
+                <option value="Entrant">Entrant</option>
+                <option value="Beguda">Beguda</option>
+                <option value="Fregits">Fregits</option>
+                <option value="Plancha">Plancha</option>
+                <option value="Arros i pasta">Arros i pasta</option>
+                <option value="Nigiri">Nigiri</option>
+                <option value="Maki">Maki</option>
+                <option value="Uramaki">Uramaki</option>
+                <option value="Temaki">Temaki</option>
+                <option value="Futomaki">Futomaki</option>
+                <option value="Sashimi">Sashimi</option>
+                <option value="Gunkan">Gunkan</option>
+                <option value="Ozshizushi">Ozshizushi</option>
+                <option value="Inari">Inari</option>
+            </select>
+    </div>
+
+        <div class="input-row mt-3">
+            <div class="form-group flex-fill">
+                <label for="alergens">Alèrgens</label>
+                <select @onchange="ActualizarAlergenos" multiple class="form-control">
+                    <option value="Gluten">Gluten</option>
+                    <option value="Làctis">Làctis</option>
+                    <option value="Fruits secs">Fruits secs</option>
+                    <option value="Marisc">Marisc</option>
+                    <option value="Ous">Ous</option>
+                    <option value="Soja">Soja</option>
+                    <option value="Sèsam">Sèsam</option>
+                </select>
+            </div>
+
+            <div class="form-group flex-fill">
+                <label for="ingredients">Ingredients</label>
+                <select @onchange="ActualizarIngredientes" multiple class="form-control">
+                    <option value="Arros">Arros</option>
+                    <option value="Aguacate">Aguacate</option>
+                    <option value="Pepino">Pepino</option>
+                    <option value="Salmó">Salmó</option>
+                    <option value="Llagostins">Llagostins</option>
+                    <option value="Tonyina">Tonyina</option>
+                    <option value="Formatge crema">Formatge crema</option>
+                    <option value="Alga nori">Alga nori</option>
+                    <option value="Cranc">Cranc</option>
+                </select>
+            </div>
+        </div>
+        <p>@mensaje</p>
+
+        <button @onclick="AgregarPlato" class="butoform-section">Afegir plat</button>
+    </div>
 
 
 
 
-<button @onclick="AgregarPlato" class="btn btn-primary mt-3">Afegir plat</button>
 
-<p>@mensaje</p>
+    <div class="form-section">
+        <h3 class="titolform-section">Crear taula</h3>
 
-<h3>Plats</h3>
+        <div class="input-group mb-3">
+            <input @bind="nuevoNumeroMesa" type="number" placeholder="Número de la mesa" class="form-control" />
+        </div>
+        <button @onclick="CrearMesa" class="butoform-section">Crear</button>
 
-@if (carta is null)
-{
-    <p>Cargant els plats...</p>
-}
-else if (!carta.Any())
-{
-    <p>No hi ha plats en la carta.</p>
-}
-else
-{
-    <div class="row">
-        @foreach (var plat in carta)
+
+
+        @if (mesas is null)
         {
-            <div class="col-md-4 mb-4">
-                <div class="card" style="width: 18rem;">
-                    @if (!string.IsNullOrEmpty(plat.imatgeplat))
-                    {
-                        <img src="/images/@plat.imatgeplat" alt="Imagen de @plat.nomplat" class="card-img-top" />
-                    }
-                    else
-                    {
-                        <img src="https://via.placeholder.com/150" alt="Imatge per defecte" class="card-img-top" />
-                    }
-                    <div class="card-body">
-                        <h5 class="card-title">@plat.nomplat</h5>
-                        <p class="card-text">@plat.preuplat €</p>
-                        <p class="card-text"><strong>Categoria:</strong> @plat.categoriaplat</p>
-                        <p class="card-text"><strong>Alèrgens:</strong> @plat.alergenplat</p>
-                        <p class="card-text"><strong>Ingredients:</strong> @plat.ingredientsplat</p>
-
-                        <p class="card-text"><strong></strong> @plat.unitatplat</p>
-
-                        <button @onclick="() => EliminarPlato(plat.idcartaplat)" class="btn btn-danger">❌ Eliminar</button>
-                    </div>
-                </div>
+            <p>Cargando mesas...</p>
+        }
+        else if (!mesas.Any())
+        {
+            <p>No hay mesas creadas.</p>
+        }
+        else
+        {
+            <div class="list-group">
+                @foreach (var mesa in mesas)
+                {
+                    <button class="list-group-item list-group-item-action">
+                        Taula @mesa.idtaulanumero
+                    </button>
+                }
             </div>
         }
+    
     </div>
-}
-<h3>Crear taula</h3>
-
-<div class="input-group">
-    <input @bind="nuevoNumeroMesa" type="number" placeholder="Número de la mesa" class="form-control" />
 </div>
+<div class="cartes-admin">
+    @if (carta is null) { <p>Cargant els plats...</p> }else if (!carta.Any()){ <p>No hi ha plats en la carta.</p>}
+    else
+    {
+        <div class="fila">
+            @foreach (var plat in carta)
+            {
+                <div class="columna-plat">
+                    <div class="tarja-plat">
+                        @if (!string.IsNullOrEmpty(plat.imatgeplat))
+                        {
+                            <img src="@plat.imatgeplat" alt="Imatge de @plat.nomplat" class="imatge-plat" />
+                        }
+                        else
+                        {
+                            <img alt="Imatge per defecte" class="imatge-plat" />
+                        }
+                        <div class="cos-tarja">
+                            <h5 class="titol-plat">@plat.nomplat, @plat.preuplat</h5>
+                            <p class="text-plat"><strong>@plat.categoriaplat</strong></p>
+                            <p class="text-plat"><strong>@plat.alergenplat</strong></p>
+                            <p class="text-plat">@plat.ingredientsplat</p>
 
-<button @onclick="CrearMesa" class="btn btn-success mt-3">Crear taula</button>
+                            @if (plat.unitatplat > 1)
+                            {
+                                <p class="text-plat">Unitats: <strong>@plat.unitatplat</strong></p>
+                            }
 
-<p>@mensaje</p>
+                            <button @onclick="() => EditarPlato(plat)" class="btn btn-warning">✏️ Editar</button>
 
-<h3>Taules creades</h3>
-
-@if (mesas is null)
+                            <button @onclick="() => EliminarPlato(plat.idcartaplat)" class="btn btn-danger">❌ Eliminar</button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+@if (platoEditando != null)
 {
-    <p>Cargando mesas...</p>
-}
-else if (!mesas.Any())
-{
-    <p>No hay mesas creadas.</p>
-}
-else
-{
-    <div class="list-group">
-        @foreach (var mesa in mesas)
-        {
-            <button class="list-group-item list-group-item-action">
-                Taula @mesa.idtaulanumero
-            </button>
-        }
+<div class="editarplatform-section">
+    <div class="form-section">
+        <h4 class="titolform-section">Editant plat</h4>
+        <h4 class="titolform-section"><strong>@platoEditando.nomplat</strong></h4>
+
+
+        <div class="input-row">
+            <div class="form-group">
+@*                 <label for="nomplat">Nom del plat</label>
+ *@                <input id="nomplat" @bind="platoEditando.nomplat" placeholder="Nom del plat" class="form-control" />
+            </div>
+
+            <div class="form-group">
+@*                 <label for="preuplat">Preu</label>
+ *@                <input id="preuplat" @bind="platoEditando.preuplat" type="number" placeholder="Preu" class="form-control" />
+            </div>
+
+            <div class="form-group">
+@*                 <label for="unitatplat">Unitats</label>
+ *@                <input id="unitatplat" @bind="platoEditando.unitatplat" type="number" placeholder="Unitats" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-group seleccionarimagen">
+            <!-- Input tipo archivo oculto -->
+            <input type="file" id="fileInput" @onchange="SeleccionarImagen" />
+            <label for="fileInput" class="seleccionarimagen-btn">Seleccionar arxiu</label>
+        </div>
+
+        <div class="form-group mt-3">
+            <label for="categoria">Categoria</label>
+            <select @bind="platoEditando.categoriaplat" class="form-control">
+                <option value="" disabled>Selecciona una categoria</option>
+                <option value="Entrant">Entrant</option>
+                <option value="Beguda">Beguda</option>
+            </select>
+        </div>
+
+        <div class="form-group mt-3">
+            <label for="alergens">Alèrgens</label>
+            <input @bind="platoEditando.alergenplat" class="form-control" />
+        </div>
+
+        <div class="form-group mt-3">
+            <label for="ingredients">Ingredients</label>
+            <input @bind="platoEditando.ingredientsplat" class="form-control" />
+        </div>
+
+        <button @onclick="ActualizarPlato" class="butoform-section">Actualizar plat</button>
+        <button @onclick="CancelarEdicion" class="butoform-section">Cancelar</button>
+    </div>
     </div>
 }
+
+
+
 @code {
-    //TAULES--------------
-    public List<Taula> mesas = new();
     public int nuevoNumeroMesa { get; set; }
-
-
-    //PLATS---------------
-    public List<Carta> carta = new();
+    public string rutaImagen { get; set; } = "";
     public string categoriaSeleccionada { get; set; } = "";
-    public List<string> alergenosSeleccionados { get; set; } = new();
-    public List<string> ingredientesSeleccionados { get; set; } = new();
-
+        public string mensaje { get; set; } = "";
 
     public string nuevoNombre { get; set; } = "";
     public decimal nuevoPrecio { get; set; } = 0;
-    public string mensaje { get; set; } = "";
-    public int unitatPlat { get; set; } = 1; 
+    public int unitatPlat { get; set; } = 1;
+
+    public List<Taula> mesas = new();
+    public List<Carta> carta = new();
+    public Carta? platoEditando { get; set; }
+    public List<string> alergenosSeleccionados { get; set; } = new();
+    public List<string> ingredientesSeleccionados { get; set; } = new();
+
+  
+
+
 
     protected override async Task OnInitializedAsync()
     {
         await CargarPlatos();
         await CargarMesas();
     }
+    private void SeleccionarImagen(ChangeEventArgs e)
+    {
+        // Maneja el archivo seleccionado
+        var archivo = e.Value;
+        Console.WriteLine($"Archivo seleccionado: {archivo}");
+    }
+
     private void ActualizarAlergenos(ChangeEventArgs e)
     {
         var selectedValues = e.Value as string[];
@@ -186,13 +267,29 @@ else
             ingredientesSeleccionados = selectedValues.ToList();
         }
     }
+    private async Task SeleccionarImagen(InputFileChangeEventArgs e)
+    {
+        var archivo = e.File;
 
-    //CARGANT TAULES-----------------------------------------------------------------------------------------------------------------------
+        if (archivo != null)
+        {
+            var nombreArchivo = Path.GetFileName(archivo.Name);
+            var rutaDestino = Path.Combine("wwwroot/images", nombreArchivo);
+            using var fileStream = File.Create(rutaDestino);
+            await archivo.OpenReadStream().CopyToAsync(fileStream);
+
+            rutaImagen = "/images/" + nombreArchivo;
+            if (platoEditando != null)
+            {
+                platoEditando.imatgeplat = rutaImagen;
+            }
+        }
+    }
     private async Task CargarMesas()
     {
         try
         {
-            mesas = await _db.Taula.ToListAsync(); // Obtener mesas de la base de datos
+            mesas = await _db.Taula.ToListAsync(); 
         }
         catch (Exception ex)
         {
@@ -222,19 +319,13 @@ else
             mensaje = $"Mesa {nuevoNumeroMesa} creada correctamente.";
             nuevoNumeroMesa = 0;
 
-            await CargarMesas(); // Recargar las mesas después de crear una nueva
+            await CargarMesas(); 
         }
         catch (Exception ex)
         {
             mensaje = $"Error al crear la mesa: {ex.Message}";
         }
     }
-
-
-
-
-
-    //CARGANT PLATS------------------------------------------------------------------------------------------------------------------------
     private async Task CargarPlatos()
     {
         try
@@ -249,7 +340,6 @@ else
             mensaje = "Error al obtener platos.";
         }
     }
-
     private async Task AgregarPlato()
     {
         if (string.IsNullOrWhiteSpace(nuevoNombre) || nuevoPrecio <= 0 || string.IsNullOrWhiteSpace(categoriaSeleccionada))
@@ -257,13 +347,12 @@ else
             mensaje = "Introduce un nombre, un precio válido y una categoría.";
             return;
         }
-
         try
         {
             string alergenosConcatenados = string.Join(", ", alergenosSeleccionados);
             string ingredientesConcatenados = string.Join(", ", ingredientesSeleccionados);
 
-            await sv.AdminCrearPlatAsync(nuevoNombre, nuevoPrecio, "", categoriaSeleccionada, alergenosConcatenados, ingredientesConcatenados, unitatPlat);
+            await sv.AdminCrearPlatAsync(nuevoNombre, nuevoPrecio, rutaImagen, categoriaSeleccionada, alergenosConcatenados, ingredientesConcatenados, unitatPlat);
             mensaje = "Plato agregado correctamente.";
             nuevoNombre = "";
             nuevoPrecio = 0;
@@ -279,7 +368,6 @@ else
             mensaje = $"Error al agregar plato: {ex.Message}";
         }
     }
-
     private async Task EliminarPlato(int idcartaplat)
     {
         try
@@ -293,4 +381,53 @@ else
             mensaje = $"Error al eliminar plato: {ex.Message}";
         }
     }
+    private async Task ActualizarPlato()
+    {
+        if (platoEditando != null)
+        {
+            try
+            {
+                string alergenosConcatenados = string.Join(", ", alergenosSeleccionados);
+                string ingredientesConcatenados = string.Join(", ", ingredientesSeleccionados);
+
+                await sv.ActualitzarPlatAsync(
+                    platoEditando.idcartaplat,
+                    platoEditando.nomplat ?? "Nom per defecte",
+                    platoEditando.preuplat ?? 1,
+                    platoEditando.imatgeplat ?? "Imatge per defecte",
+                    platoEditando.categoriaplat ?? "Categoria per defecte",
+                    alergenosConcatenados,
+                    ingredientesConcatenados,
+                    platoEditando.unitatplat ?? 1
+                );
+
+                mensaje = "Plato actualizado correctamente.";
+                await CargarPlatos();
+                platoEditando = null;
+            }
+            catch (Exception ex)
+            {
+                mensaje = $"Error al actualizar plato: {ex.Message}";
+            }
+        }
+    }
+    private void EditarPlato(Carta plat)
+    {
+        platoEditando = new Carta
+            {
+                idcartaplat = plat.idcartaplat,
+                nomplat = plat.nomplat,
+                preuplat = plat.preuplat,
+                categoriaplat = plat.categoriaplat,
+                alergenplat = plat.alergenplat,
+                ingredientsplat = plat.ingredientsplat,
+                unitatplat = plat.unitatplat,
+                imatgeplat = plat.imatgeplat
+            };
+    }
+    private void CancelarEdicion()
+    {
+        platoEditando = null;
+    }
 }
+

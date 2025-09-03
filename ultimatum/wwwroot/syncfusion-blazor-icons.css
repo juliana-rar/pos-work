@@ -1,8 +1,5 @@
-@font-face {
-    font-family: "sbicons";
+/*@font-face {
     src: url("fonts/syncfusion/icons.ttf?gcjn6a") format("truetype"), url("fonts/syncfusion/icons.woff?gcjn6a") format("woff"), url("fonts/syncfusion/icons.svg?gcjn6a#sbicons") format("svg");
-    font-weight: normal;
-    font-style: normal;
 }
 
 .syncfusion-blazor-icons {
@@ -418,3 +415,4 @@ content: "\e75d";
 .syncfusion-blazor-hide {
     visibility: hidden;
 }
+*/

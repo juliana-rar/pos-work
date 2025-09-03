@@ -15,10 +15,15 @@ namespace ultimatum.Data
         }
         public string idusuariautenticat { get; set; } = "";
         public int idtaulanumero = 0;
+        public decimal pagamentclient = 0;
+        public decimal? canvi = 0;
+
 
         public async Task<List<Carta>> ObtenirCartaAsync()
         {
+            //return await _context.Carta.FromSqlRaw("EXEC ObtenirCarta").ToListAsync(); //aixo funcionaria amb el procediment obtenircarta pero no funciona??
             return await _context.Carta.ToListAsync();
+
         }
         public async Task AdminCrearPlatAsync(string nomcarta, decimal preu, string imatge, string categoriaplat, string alergenplat, string ingredientsplat, int unitatPlat)
         {
@@ -57,7 +62,6 @@ namespace ultimatum.Data
             var paramidcartaplat = new SqlParameter("@idcartaplat", idcartaplat);
             var paramquantitatplat = new SqlParameter("@quantitatplat", quantitatplat);
             var paramidtaulanumero = new SqlParameter("@idtaulanumero", idtaulanumero);
-
             var paramnumeroronda = new SqlParameter("@numeroronda", numeroronda);
 
             await _context.Database.ExecuteSqlRawAsync(
@@ -65,37 +69,59 @@ namespace ultimatum.Data
                 paramidcartaplat, paramquantitatplat, paramidtaulanumero, paramnumeroronda
             );
         }
-        public async Task<List<Comanda>> ObtenirComandaAsync()
+
+
+
+
+
+        public async Task ActualitzarPlatAsync(int idcartaplat, string nomplat, decimal preuplat, string imatgeplat, string categoriaplat, string alergenplat, string ingredientsplat, int unitatplat)
         {
             try
             {
-                var paramidusuari = "4d8bbb58-cb24-4d50-8484-34114314424d"; // new SqlParameter("@idusuari", idusuariautenticat);
-                //var paramidtaulanumero = new SqlParameter("@idtaulanumero", idusuariautenticat);
-                var comandas = await _context.Comanda
+                var parameters = new[]
+                {
+            new SqlParameter("@idcartaplat", idcartaplat),
+            new SqlParameter("@nomplat", nomplat),
+            new SqlParameter("@preuplat", preuplat),
+            new SqlParameter("@imatgeplat", imatgeplat),
+            new SqlParameter("@categoriaplat", categoriaplat),
+            new SqlParameter("@alergenplat", alergenplat),
+            new SqlParameter("@ingredientsplat", ingredientsplat),
+            new SqlParameter("@unitatplat", unitatplat)
+        };
+
+                await _context.Database.ExecuteSqlRawAsync("EXEC [dbo].[ActualitzarPlat] @idcartaplat, @nomplat, @preuplat, @imatgeplat, @categoriaplat, @alergenplat, @ingredientsplat, @unitatplat", parameters);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error al actualizar plato: {ex.Message}");
+                throw new Exception("Error al actualizar el plato.", ex);
+            }
+        }
+
+        public async Task<List<JoinComanda>> ObtenirComandaAsync()
+        {
+            try//executa el servei i retorna els valors
+            {
+                var paramidusuari = "4d8bbb58-cb24-4d50-8484-34114314424d";
+                var comandas = await _context.Set<JoinComanda>() //tot es queda guardat a comandas, variable local, es retorna cap al element q crida aquesta funcio
                     .FromSqlRaw("EXEC ObtenirComanda @idusuari", new SqlParameter("@idusuari", paramidusuari))
                     .ToListAsync();
-                //.FromSqlRaw("EXEC ObtenirComanda @idusuari", paramidusuari)
-                //.ToListAsync();
-
                 return comandas;
             }
             catch (SqlException ex)
             {
                 Console.WriteLine($"Error SQL en ObtenirComandaAsync: {ex.Message}");
                 Console.WriteLine($"Detalles del error: {ex.StackTrace}");
-                return new List<Comanda>(); // Retornar lista buida si hi ha error
+                return new List<JoinComanda>();
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"Error inesperado en ObtenirComandaAsync: {ex.Message}");
                 Console.WriteLine($"Detalles del error: {ex.StackTrace}");
-                return new List<Comanda>();
+                return new List<JoinComanda>();
             }
         }
-
-
-
-
 
         public async Task<bool> ValidarMesaAsync(int idtaulanumero)
         {
@@ -118,8 +144,10 @@ namespace ultimatum.Data
                 throw;
             }
         }
+         // o com sigui que les carreguis
+
         public async Task<Taula> ObtenirTaulaAsync(int taulanumero)
-        {
+        {   
             var paramtaulanumero = new SqlParameter("@idtaulanumero", taulanumero);
 
             var taulas = await _context.Taula
@@ -128,6 +156,44 @@ namespace ultimatum.Data
 
             return taulas.FirstOrDefault();
         }
+
+        public async Task CrearReservaAsync(string nomreserva, string correureserva, string telefonreserva, DateTime datareserva, string horarireserva, int quantitatreserva, string observacionsreserva)
+        {
+            var paramnomreserva = new SqlParameter("@nomreserva", nomreserva);
+            var paramcorreureserva = new SqlParameter("@correureserva", correureserva);
+
+            var paramtelefonreserva = new SqlParameter("@telefonreserva", telefonreserva);
+
+            var paramdatareserva = new SqlParameter("@datareserva", datareserva);
+            var paramhorarireserva = new SqlParameter("@horarireserva", horarireserva);
+
+            var paramquantitatreserva = new SqlParameter("@quantitatreserva", quantitatreserva);
+            var paramobservacionsreserva = new SqlParameter("@observacionsreserva", observacionsreserva ?? "");
+
+            await _context.Database.ExecuteSqlRawAsync(
+                "EXEC CrearReserva @nomreserva, @correureserva, @telefonreserva, @datareserva, @horarireserva, @quantitatreserva, @observacionsreserva",
+                paramnomreserva, paramcorreureserva, paramtelefonreserva, paramdatareserva, paramhorarireserva, paramquantitatreserva, paramobservacionsreserva
+            );
+        }
+
+
+        public async Task<List<Reserva>> ObtenirReservaAsync()
+        {
+            try
+            {
+                var reserves = await _context.Reserva
+                    .FromSqlRaw("EXEC ObtenirReserva")
+                    .ToListAsync();
+
+                return reserves;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error en ObtenirReservaAsync: {ex.Message}");
+                return new List<Reserva>();
+            }
+        }
+
 
 
 
