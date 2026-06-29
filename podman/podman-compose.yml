@@ -2,7 +2,7 @@ services:
   # ---------- Base de dades: SQL Server ----------
   db:
     image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: sushibuffet-db
+    container_name: pos-work-db
     restart: unless-stopped
     environment:
       ACCEPT_EULA: "Y"
@@ -25,12 +25,12 @@ services:
       # El context és l'arrel del projecte perquè el Containerfile arribi a ultimatum/
       context: ..
       dockerfile: podman/Containerfile
-    container_name: sushibuffet-web
+    container_name: pos-work-web
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       # Sobreescriu la cadena de connexió de appsettings.json apuntant al contenidor db
-      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=ultimatum;User ID=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=posdb;User ID=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
     ports:
       # host:contenidor -> obre http://localhost:8085
       # (8080 del host està ocupat per un altre programa: EnterpriseDB)
@@ -42,4 +42,4 @@ services:
 volumes:
   dbdata:
     # Nom fix perquè renombrar la carpeta NO faci perdre les dades
-    name: sushibuffet_dbdata
+    name: pos-work_dbdata
