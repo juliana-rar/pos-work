@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using static ultimatum.Components.Pages.Buffet;
 
 namespace ultimatum.Data
 {

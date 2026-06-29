@@ -390,7 +390,127 @@
     overflow: hidden;
     height: 100vh;
     }
+
+    /* Nova comanda (admin) */
+    .nova-comanda-toolbar {
+        display: flex;
+        justify-content: flex-end;
+        padding: 1rem 2rem 0 2rem;
+    }
+    .nova-comanda-btn {
+        background-color: #2a1145;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 0.6rem 1.2rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+        .nova-comanda-btn:hover {
+            background-color: #3a0647;
+        }
+    .nc-card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 1.5rem 2rem;
+        width: 90%;
+        max-width: 640px;
+        margin: 3.5rem auto 2rem auto;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+    .nc-taula-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 1rem 0;
+    }
+    .nc-select {
+        padding: 0.4rem 0.6rem;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        min-width: 12rem;
+    }
+    .nc-plats {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        max-height: 45vh;
+        overflow-y: auto;
+        margin-bottom: 1rem;
+    }
+    .nc-plat {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.4rem 0.6rem;
+        border-bottom: 1px solid #eee;
+    }
+    .nc-plat-nom { flex: 1; font-weight: 600; }
+    .nc-plat-preu { width: 5rem; text-align: right; color: #555; }
+    .nc-qty {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+        .nc-qty button {
+            width: 2rem;
+            height: 2rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    .nc-actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+    .nc-cancel {
+        background: #eee;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        padding: 0.6rem 1.2rem;
+        cursor: pointer;
+    }
+
+    /* Pagament a pantalla completa (no modal) */
+    .pagament-page {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100vh;
+        background: #ffffff;
+        z-index: 9999;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+    }
+    .pagament-tancar {
+        position: absolute;
+        top: 1rem;
+        right: 1.5rem;
+        width: 2.8rem;
+        height: 2.8rem;
+        border: none;
+        border-radius: 50%;
+        background: #2a1145;
+        color: #fff;
+        font-size: 1.3rem;
+        font-weight: bold;
+        line-height: 1;
+        cursor: pointer;
+        z-index: 10000;
+    }
+        .pagament-tancar:hover {
+            background: #3a0647;
+        }
 </style>
+
+<div class="nova-comanda-toolbar">
+    <button class="nova-comanda-btn" @onclick="ObrirNovaComanda">➕ Nova comanda</button>
+</div>
 
 @if (comandes == null)
 {
@@ -439,9 +559,10 @@ else
 }
 
 @if (showModal)
-{ 
-    <div class="modal">
+{
+    <div class="pagament-page">
         <div class="modal-content">
+            <button class="pagament-tancar" @onclick="CloseModal" title="Tornar enrere">✕</button>
             <h2 class="taula-tpv" colspan="2" style="text-align:center;">Taula @mesaSeleccionada</h2>
 
             <div>
@@ -533,9 +654,62 @@ else
         </div>
     </div>
 }
+@if (showNovaComanda)
+{
+    <div class="pagament-page">
+        <button class="pagament-tancar" @onclick="TancarNovaComanda" title="Tornar enrere">✕</button>
+        <div class="nc-card">
+            <h2 style="text-align:center;">Nova comanda</h2>
+
+            <div class="nc-taula-row">
+                <label><strong>Taula:</strong></label>
+                <select @bind="novaTaula" class="nc-select">
+                    <option value="0" disabled>Selecciona una taula</option>
+                    @foreach (var t in taules)
+                    {
+                        <option value="@t.idtaulanumero">Taula @t.idtaulanumero</option>
+                    }
+                </select>
+            </div>
+
+            @if (!string.IsNullOrEmpty(novaComandaError))
+            {
+                <p class="error-message">@novaComandaError</p>
+            }
+
+            <div class="nc-plats">
+                @foreach (var plat in carta)
+                {
+                    <div class="nc-plat">
+                        <span class="nc-plat-nom">@plat.nomplat</span>
+                        <span class="nc-plat-preu">@((plat.preuplat ?? 0).ToString("0.00")) €</span>
+                        <div class="nc-qty">
+                            <button @onclick="() => DisminuirPlat(plat)">-</button>
+                            <span>@GetQuantitat(plat)</span>
+                            <button @onclick="() => AugmentarPlat(plat)">+</button>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="nc-actions">
+                <button class="nc-cancel" @onclick="TancarNovaComanda">Cancel·lar</button>
+                <button class="nova-comanda-btn" @onclick="EnviarNovaComanda">Enviar comanda a cuina</button>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
     private List<JoinComanda> comandes = new List<JoinComanda>();
     private string missatgeError = "";
+
+    // --- Nova comanda (admin) ---
+    private bool showNovaComanda = false;
+    private int novaTaula = 0;
+    private List<Carta> carta = new();
+    private Dictionary<Carta, int> novaSeleccio = new();
+    private string novaComandaError = "";
     private bool showModal = false;
     private string mesaSeleccionada = "";
     private List<string> platsAcompletar = new List<string>();
@@ -589,6 +763,8 @@ else
                 sv.idusuariautenticat = idusuari;
 
                 comandes = await sv.ObtenirComandaAsync();
+                carta = await sv.ObtenirCartaAsync();
+                taules = await _db.Taula.ToListAsync();
 
                 if (comandes == null || !comandes.Any())
                 {
@@ -637,7 +813,88 @@ else
     private void CloseModal()
     {
         showModal = false;
-    }  
+    }
+
+    // --- Nova comanda (admin) ---
+    private void ObrirNovaComanda()
+    {
+        novaSeleccio = new();
+        novaTaula = 0;
+        novaComandaError = "";
+        showNovaComanda = true;
+    }
+
+    private void TancarNovaComanda()
+    {
+        showNovaComanda = false;
+    }
+
+    private void AugmentarPlat(Carta plat)
+    {
+        if (novaSeleccio.ContainsKey(plat))
+            novaSeleccio[plat]++;
+        else
+            novaSeleccio[plat] = 1;
+    }
+
+    private void DisminuirPlat(Carta plat)
+    {
+        if (novaSeleccio.ContainsKey(plat) && novaSeleccio[plat] > 0)
+        {
+            novaSeleccio[plat]--;
+            if (novaSeleccio[plat] == 0)
+                novaSeleccio.Remove(plat);
+        }
+    }
+
+    private int GetQuantitat(Carta plat)
+    {
+        return novaSeleccio.TryGetValue(plat, out var q) ? q : 0;
+    }
+
+    private async Task CarregarComandes()
+    {
+        comandes = await sv.ObtenirComandaAsync();
+        StateHasChanged();
+    }
+
+    private async Task EnviarNovaComanda()
+    {
+        novaComandaError = "";
+
+        if (novaTaula <= 0)
+        {
+            novaComandaError = "Selecciona una taula.";
+            return;
+        }
+        if (!novaSeleccio.Any())
+        {
+            novaComandaError = "Selecciona almenys un plat.";
+            return;
+        }
+
+        // Nova ronda per a la taula: la següent a la més alta existent
+        var rondesActuals = comandes
+            .Where(c => c.idtaulanumero == novaTaula)
+            .Select(c => c.numeroronda);
+        int novaRonda = (rondesActuals.Any() ? rondesActuals.Max() : 0) + 1;
+
+        try
+        {
+            foreach (var item in novaSeleccio)
+            {
+                await sv.AfegirComandaAsync(item.Key.idcartaplat, item.Value, novaTaula, novaRonda);
+            }
+
+            showNovaComanda = false;
+            novaSeleccio = new();
+            await CarregarComandes();
+        }
+        catch (Exception ex)
+        {
+            novaComandaError = $"Error enviant la comanda: {ex.Message}";
+        }
+    }
 }
 <script>
     function setupEscapeKeyListener(dotNetHelper) {

@@ -1,0 +1,22 @@
+# ---------- Etapa de build: compila i publica l'app ----------
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+WORKDIR /src
+
+# Primer només el .csproj per aprofitar la cache de restore
+COPY ultimatum/ultimatum.csproj ultimatum/
+RUN dotnet restore ultimatum/ultimatum.csproj
+
+# Ara la resta del codi i publiquem en Release
+COPY ultimatum/ ultimatum/
+RUN dotnet publish ultimatum/ultimatum.csproj -c Release -o /app/publish /p:UseAppHost=false
+
+# ---------- Etapa final: només el runtime, imatge petita ----------
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+
+# Kestrel escolta HTTP al 8080 dins del contenidor
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
+
+ENTRYPOINT ["dotnet", "ultimatum.dll"]

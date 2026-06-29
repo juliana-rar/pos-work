@@ -1,0 +1,45 @@
+services:
+  # ---------- Base de dades: SQL Server ----------
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sushibuffet-db
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD}
+    ports:
+      - "1433:1433"
+    volumes:
+      - dbdata:/var/opt/mssql
+    healthcheck:
+      # Espera que SQL Server accepti connexions abans d'arrencar la web
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  # ---------- Web: app Blazor (.NET 9) ----------
+  web:
+    build:
+      # El context és l'arrel del projecte perquè el Containerfile arribi a ultimatum/
+      context: ..
+      dockerfile: podman/Containerfile
+    container_name: sushibuffet-web
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # Sobreescriu la cadena de connexió de appsettings.json apuntant al contenidor db
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=ultimatum;User ID=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+    ports:
+      # host:contenidor -> obre http://localhost:8085
+      # (8080 del host està ocupat per un altre programa: EnterpriseDB)
+      - "8085:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dbdata:
+    # Nom fix perquè renombrar la carpeta NO faci perdre les dades
+    name: sushibuffet_dbdata

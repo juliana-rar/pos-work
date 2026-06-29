@@ -1,0 +1,9 @@
+# No copiïs artefactes de build ni metadades dins de la imatge
+**/bin/
+**/obj/
+**/.git/
+**/.vs/
+**/.vscode/
+**/node_modules/
+podman/
+*.user

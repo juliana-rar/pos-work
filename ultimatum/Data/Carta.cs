@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using static ultimatum.Components.Pages.Buffet;
 
 namespace ultimatum.Data
 {

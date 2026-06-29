@@ -1041,3 +1041,161 @@ select[multiple] {
     height: 1px;
     background-color: black; /* o el color que quieras */
 }
+
+/*############### MODERN AUTH PAGES (login / register) ###############*/
+.auth-wrap {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1.25rem;
+    background:
+        radial-gradient(1100px 480px at 50% -10%, rgba(255, 90, 110, 0.12), transparent 60%),
+        linear-gradient(180deg, #f5f6fb 0%, #eef0f7 100%);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(15, 18, 38, 0.16), 0 2px 6px rgba(15, 18, 38, 0.06);
+    padding: 2.6rem 2.4rem;
+    border: 1px solid rgba(15, 18, 38, 0.04);
+}
+
+.auth-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-family: 'Bungee', 'Helvetica Neue', sans-serif;
+    font-size: 1.5rem;
+    margin-bottom: 0.35rem;
+}
+
+    .auth-brand .auth-brand-text {
+        background: linear-gradient(135deg, #ff5a6e, #ff9356);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+.auth-title {
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #14172a;
+    margin: 0.2rem 0 0.25rem;
+}
+
+.auth-subtitle {
+    text-align: center;
+    color: #6b7185;
+    font-size: 0.95rem;
+    margin-bottom: 1.75rem;
+}
+
+.auth-card .form-floating > .form-control {
+    border-radius: 12px;
+    border: 1.5px solid #e2e5ef;
+    background: #fbfbfe;
+    padding-top: 1.625rem;
+    padding-bottom: 0.5rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .auth-card .form-floating > .form-control:focus {
+        border-color: #ff5a6e;
+        box-shadow: 0 0 0 4px rgba(255, 90, 110, 0.15);
+        background: #fff;
+    }
+
+.auth-card .form-floating > label {
+    color: #8a90a3;
+}
+
+.auth-card .checkbox label {
+    color: #6b7185;
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.auth-card .form-check-input:checked {
+    background-color: #ff5a6e;
+    border-color: #ff5a6e;
+}
+
+.auth-btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(135deg, #ff5a6e, #ff9356);
+    box-shadow: 0 10px 24px rgba(255, 90, 110, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+    .auth-btn:hover {
+        filter: brightness(1.03);
+        box-shadow: 0 12px 30px rgba(255, 90, 110, 0.45);
+    }
+
+    .auth-btn:active {
+        transform: translateY(1px);
+    }
+
+.auth-links {
+    margin-top: 1.5rem;
+    text-align: center;
+}
+
+    .auth-links p {
+        margin: 0.5rem 0;
+        font-size: 0.92rem;
+    }
+
+    .auth-links a {
+        color: #ff5a6e;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .auth-links a:hover {
+            text-decoration: underline;
+        }
+
+.auth-sep {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 1.75rem 0 1.25rem;
+    color: #a2a8bb;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+    .auth-sep::before,
+    .auth-sep::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #e2e5ef;
+    }
+
+.auth-external {
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 2rem 1.4rem;
+    }
+}

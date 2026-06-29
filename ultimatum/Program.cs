@@ -58,6 +58,20 @@ builder.Services.AddIdentityCore<ApplicationUser>(options => options.SignIn.Requ
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
 var app = builder.Build();
+
+// Crea l'esquema de la BD a l'arrencada (útil en contenidors amb la BD buida).
+// EnsureCreated és idempotent: si la BD ja existeix, no fa res.
+// Reintenta perquè SQL Server pot trigar uns segons a estar llest dins del contenidor.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    for (var intent = 1; intent <= 10; intent++)
+    {
+        try { db.Database.EnsureCreated(); break; }
+        catch when (intent < 10) { Thread.Sleep(3000); }
+    }
+}
+
 //Register Syncfusion license https://help.syncfusion.com/common/essential-studio/licensing/how-to-generate
 //Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("YOUR LICENSE KEY");
 

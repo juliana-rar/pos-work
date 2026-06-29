@@ -1,102 +1,325 @@
-﻿@inject NavigationManager NavigationManager
+@inject NavigationManager NavigationManager
+@implements IDisposable
+
 <style>
-    .navpadre {
-        display: flex;
-        flex-direction: column;
+    .um-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
         width: 100%;
-    }
-
-    .navbar {
-        display: flex;
-        justify-content: flex-end; /* Alineación a la derecha */
-        align-items: center;
-        background-color: #bdc3c7;
-        color: white;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        background: linear-gradient(100deg, #0f1226 0%, #2a1145 55%, #3a0647 100%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 8px 24px rgba(8, 10, 25, 0.35);
+        backdrop-filter: saturate(140%) blur(6px);
         user-select: none;
-        padding: 1rem;
-        width: 100%;
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     }
 
-    .navbar-brand {
-        font-size: 1.5rem;
-        text-decoration: none;
-        color: white;
-        font-weight: bold;
-        margin-right: auto; /* Asegura que el logo se mantenga a la izquierda */
-    }
-
-    .nav-scrollable {
+    .um-header-inner {
+        position: relative;
         display: flex;
-        justify-content: flex-end; /* Alineación a la derecha */
-        background-color: #bdc3c7;
-        padding: 0.5rem 2rem;
-        overflow-x: auto;
-        white-space: nowrap;
-/*         border-bottom: 2px solid #444;
- */        width: 100%;
-        flex-grow: 1; /* Para que ocupe todo el espacio disponible */
+        align-items: center;
+        gap: 0.5rem;
+        max-width: 1280px;
+        margin: 0 auto;
+        height: 64px;
+        padding: 0 1.5rem;
     }
 
-    .nav-link {
+    .um-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin-right: auto;
         text-decoration: none;
-        color: white;
-        margin: 0 1rem;
-        font-size: 1rem;
-        transition: color 0.3s ease;
+        font-family: 'Bungee', 'Helvetica Neue', sans-serif;
+        font-size: 1.45rem;
+        letter-spacing: 0.5px;
+        color: #fff;
+        white-space: nowrap;
     }
 
-        .nav-link:hover {
-            color: #909497;
+    .um-brand-dot {
+        font-size: 1.4rem;
+        line-height: 1;
+        filter: drop-shadow(0 2px 6px rgba(255, 90, 110, 0.5));
+    }
+
+    .um-brand-text {
+        background: linear-gradient(135deg, #ff5a6e, #ff9356);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .um-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .um-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.5rem 0.85rem;
+        border-radius: 10px;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 0.95rem;
+        font-weight: 500;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+        .um-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
         }
 
-        .nav-link button {
-            background: none;
-            border: none;
-            padding: 0;
-            font: inherit;
-            color: inherit;
-            cursor: pointer;
+        .um-link.active {
+            color: #fff;
+            background: rgba(255, 90, 110, 0.18);
+            box-shadow: inset 0 -2px 0 0 #ff5a6e;
         }
 
-    .navbar-toggler {
+        .um-link svg {
+            width: 18px;
+            height: 18px;
+        }
+
+    .um-divider {
+        width: 1px;
+        height: 26px;
+        margin: 0 0.5rem;
+        background: rgba(255, 255, 255, 0.14);
+    }
+
+    .um-user {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.3rem 0.6rem 0.3rem 0.3rem;
+        border-radius: 999px;
+        color: #fff;
+        text-decoration: none;
+        transition: background-color 0.2s ease;
+    }
+
+        .um-user:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+    .um-avatar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #ff5a6e, #ff9356);
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+    }
+
+    .um-user-name {
+        font-size: 0.9rem;
+        font-weight: 500;
+        max-width: 160px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .um-logout-form {
+        display: inline-flex;
+        margin: 0;
+    }
+
+    .um-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem 1.1rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        font-size: 0.9rem;
+        font-weight: 600;
+        font-family: inherit;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+        .um-btn:active {
+            transform: translateY(1px);
+        }
+
+    .um-btn-primary {
+        color: #fff;
+        background: linear-gradient(135deg, #ff5a6e, #ff9356);
+        box-shadow: 0 6px 16px rgba(255, 90, 110, 0.35);
+    }
+
+        .um-btn-primary:hover {
+            box-shadow: 0 8px 22px rgba(255, 90, 110, 0.5);
+            color: #fff;
+        }
+
+    .um-btn-ghost {
+        color: rgba(255, 255, 255, 0.9);
+        background: transparent;
+        border-color: rgba(255, 255, 255, 0.25);
+    }
+
+        .um-btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+            color: #fff;
+        }
+
+    /* Hamburger (mobile) */
+    .um-toggle-input {
         display: none;
     }
 
-    .nav-link {
-        margin: 0.5rem 0;
+    .um-burger {
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        width: 42px;
+        height: 42px;
+        padding: 0 10px;
+        border-radius: 10px;
+        cursor: pointer;
     }
 
+        .um-burger span {
+            display: block;
+            height: 2px;
+            width: 100%;
+            border-radius: 2px;
+            background: #fff;
+            transition: transform 0.25s ease, opacity 0.2s ease;
+        }
+
+        .um-burger:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+    @@media (max-width: 860px) {
+        .um-burger {
+            display: flex;
+        }
+
+        .um-nav {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.25rem;
+            padding: 0.75rem 1rem 1rem;
+            background: linear-gradient(180deg, #1a0f33 0%, #3a0647 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 16px 32px rgba(8, 10, 25, 0.45);
+            display: none;
+        }
+
+        .um-toggle-input:checked ~ .um-nav {
+            display: flex;
+        }
+
+        .um-toggle-input:checked ~ .um-burger span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+
+        .um-toggle-input:checked ~ .um-burger span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .um-toggle-input:checked ~ .um-burger span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        .um-divider {
+            width: 100%;
+            height: 1px;
+            margin: 0.4rem 0;
+        }
+
+        .um-link, .um-user {
+            width: 100%;
+        }
+
+        .um-btn {
+            width: 100%;
+        }
+
+        .um-logout-form {
+            width: 100%;
+        }
+    }
 </style>
 
-<div class="navpadre">
-    <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
-    <div class="nav-scrollable" style="display: @(ShowNavbar ? "flex" : "none")" onclick="document.querySelector('.navbar-toggler').click()">
-        <a class="navbar-brand" href="">ultimatum</a>
-        <NavLink class="nav-link" href="home">
-            <img src="personal/home.svg" alt="Home" style="width: 20px; height: 20px; margin-right: 0.5rem;" />
-        </NavLink>
-        <NavLink class="nav-link" href="comandesadmin">Administra comandes</NavLink>
-        <NavLink class="nav-link" href="comandes">Comandes</NavLink>
-        <NavLink class="nav-link" href="tpv">Tpv</NavLink>
-        <NavLink class="nav-link" href="web">web</NavLink>
-        <NavLink class="nav-link" href="reserves">Reservas</NavLink>
-        <AuthorizeView>
-            <Authorized>
-                <NavLink class="nav-link" href="Account/Manage">@context.User.Identity?.Name</NavLink>
-                <form action="Account/Logout" method="post" style="display:inline;">
-                    <AntiforgeryToken />
-                    <input type="hidden" name="ReturnUrl" value="@currentUrl" />
-                    <button type="submit" class="nav-link">Tanca sessió</button>
-                </form>
-            </Authorized>
-            <NotAuthorized>
-                <NavLink class="nav-link" href="Account/Register">Regista't</NavLink>
-                <NavLink class="nav-link" href="Account/Login">Inicia sessió</NavLink>
-            </NotAuthorized>
-        </AuthorizeView>
-    </div>
-</div>
+@if (ShowNavbar)
+{
+    <header class="um-header">
+        <div class="um-header-inner">
+            <a class="um-brand" href="">
+                <span class="um-brand-dot">🍣</span>
+                <span class="um-brand-text">ultimatum</span>
+            </a>
+
+            <input type="checkbox" id="um-nav-toggle" class="um-toggle-input" />
+
+            <nav class="um-nav">
+                <NavLink class="um-link" href="home" Match="NavLinkMatch.All">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 11.5 12 4l9 7.5" />
+                        <path d="M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9" />
+                    </svg>
+                    <span>Home</span>
+                </NavLink>
+                <NavLink class="um-link" href="comandesadmin">Administra comandes</NavLink>
+                <NavLink class="um-link" href="comandes">Comandes</NavLink>
+                <NavLink class="um-link" href="tpv">TPV</NavLink>
+                <NavLink class="um-link" href="web">Web</NavLink>
+                <NavLink class="um-link" href="reserves">Reservas</NavLink>
+
+                <AuthorizeView>
+                    <Authorized>
+                        <span class="um-divider"></span>
+                        <a class="um-user" href="Account/Manage" title="@context.User.Identity?.Name">
+                            <span class="um-avatar">@GetInitial(context.User.Identity?.Name)</span>
+                            <span class="um-user-name">@context.User.Identity?.Name</span>
+                        </a>
+                        <form action="Account/Logout" method="post" class="um-logout-form">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+                            <button type="submit" class="um-btn um-btn-ghost">Tanca sessió</button>
+                        </form>
+                    </Authorized>
+                    <NotAuthorized>
+                        <span class="um-divider"></span>
+                        <NavLink class="um-btn um-btn-ghost" href="Account/Register">Registra't</NavLink>
+                        <NavLink class="um-btn um-btn-primary" href="Account/Login">Inicia sessió</NavLink>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </nav>
+
+            <label for="um-nav-toggle" class="um-burger" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </label>
+        </div>
+    </header>
+}
+
 @code {
     private string? currentUrl;
 
@@ -105,16 +328,16 @@
         currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
         NavigationManager.LocationChanged += OnLocationChanged;
     }
+
     private bool ShowNavbar =>
       !NavigationManager.Uri.Contains("/home") &&
-      !NavigationManager.Uri.Contains("/buffet") &&
       !NavigationManager.Uri.Contains("/web") &&
-        !NavigationManager.Uri.Contains("/tpv") &&
-                !NavigationManager.Uri.Contains("/comandesadmin") &&
+      !NavigationManager.Uri.Contains("/tpv") &&
+      !NavigationManager.Uri.Contains("/comandesadmin") &&
+      !NavigationManager.Uri.Contains("/comandes");
 
-          !NavigationManager.Uri.Contains("/comandes");
-
-
+    private static string GetInitial(string? name) =>
+        string.IsNullOrWhiteSpace(name) ? "?" : name.Trim()[..1].ToUpperInvariant();
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
