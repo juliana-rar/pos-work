@@ -22,6 +22,11 @@
     <Folder Include="wwwroot\svg\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- SQL seed (stored procedures + demo data) run automatically at startup by DatabaseSeed. -->
+    <EmbeddedResource Include="Data\seed_tpv.sql" />
+  </ItemGroup>
+
     
 
 </Project>

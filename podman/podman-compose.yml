@@ -35,6 +35,8 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       # Sobreescriu la cadena de connexió de appsettings.json apuntant al contenidor db
       ConnectionStrings__DefaultConnection: "Server=db,1433;Database=posdb;User ID=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+      # Contrasenya de l'usuari admin inicial (la llegeix IdentitySeed a l'arrencada)
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
     ports:
       # host:contenidor -> obre http://localhost:8085
       # (8080 del host està ocupat per un altre programa: EnterpriseDB)

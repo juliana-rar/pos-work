@@ -286,7 +286,9 @@
                     </svg>
                     <span>Home</span>
                 </NavLink>
-                <NavLink class="um-link" href="comandesadmin">Administra comandes</NavLink>
+                <AuthorizeView Roles="Admin">
+                    <NavLink class="um-link" href="comandesadmin">Administra comandes</NavLink>
+                </AuthorizeView>
                 <NavLink class="um-link" href="comandes">Comandes</NavLink>
                 <NavLink class="um-link" href="tpv">TPV</NavLink>
                 <NavLink class="um-link" href="web">Web</NavLink>

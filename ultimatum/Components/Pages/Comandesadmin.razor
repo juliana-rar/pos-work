@@ -1,4 +1,6 @@
 ﻿@page "/comandesadmin"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Admin")]
 @using ultimatum.Data
 @inject ServeiDades sv
 @inject NavigationManager nav

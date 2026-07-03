@@ -51,6 +51,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddIdentityCore<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
+    .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddSignInManager()
     .AddDefaultTokenProviders();
@@ -70,6 +71,13 @@ using (var scope = app.Services.CreateScope())
         try { db.Database.EnsureCreated(); break; }
         catch when (intent < 10) { Thread.Sleep(3000); }
     }
+
+    // Create the stored procedures the app calls (ObtenirComanda, AfegirComanda,
+    // ObtenirReserva, CrearReserva) and seed demo data (idempotent).
+    await DatabaseSeed.EnsureAsync(scope.ServiceProvider);
+
+    // Seed the Admin role and the initial admin user (idempotent).
+    await IdentitySeed.EnsureAdminAsync(scope.ServiceProvider);
 }
 
 //Register Syncfusion license https://help.syncfusion.com/common/essential-studio/licensing/how-to-generate
